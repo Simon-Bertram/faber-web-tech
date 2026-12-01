@@ -28,6 +28,65 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
       <p class="mt-1 text-(--text-secondary) text-sm" id="project-meta"></p>
     </div>
 
+    <div
+      class="scroll-mt-24 rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-5"
+      hidden
+      id="intake-banner"
+    >
+      <p class="font-medium text-(--text-primary)" id="intake-banner-title"></p>
+      <p
+        class="mt-1 text-(--text-secondary) text-sm"
+        id="intake-banner-detail"
+      ></p>
+      <a
+        class="mt-3 inline-flex min-h-11 items-center font-medium text-(--primary) text-sm hover:underline"
+        href="#intake-checklist"
+      >
+        Go to intake checklist
+      </a>
+    </div>
+
+    <section class="scroll-mt-24 space-y-4" id="intake-checklist">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="font-display font-semibold text-(--text-primary) text-xl">
+            Intake checklist
+          </h2>
+          <p
+            class="mt-1 text-(--text-secondary) text-sm"
+            id="intake-progress"
+          ></p>
+        </div>
+      </div>
+
+      <form
+        class="grid gap-3 rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-4 sm:grid-cols-[1fr_auto_auto]"
+        id="intake-template-form"
+      >
+        <div>
+          <label class={labelClass} for="intake-template">Apply template</label>
+          <select class={fieldClass} id="intake-template" required>
+            <option value="">Select template…</option>
+          </select>
+        </div>
+        <label
+          class="flex min-h-11 items-end gap-2 pb-2 text-(--text-primary) text-sm"
+        >
+          <input id="intake-replace-empty" type="checkbox">
+          Replace missing-only
+        </label>
+        <button
+          class="inline-flex min-h-11 items-center justify-center self-end rounded bg-(--primary) px-4 py-2 font-semibold text-sm text-white hover:bg-(--primary-hover) disabled:opacity-50"
+          type="submit"
+        >
+          Apply
+        </button>
+      </form>
+
+      <div aria-live="polite" class="sr-only" id="intake-live"></div>
+      <div class="space-y-4" id="intake-list"></div>
+    </section>
+
     <section class="space-y-4">
       <div class="flex items-center justify-between gap-3">
         <h2 class="font-display font-semibold text-(--text-primary) text-xl">
@@ -96,15 +155,18 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
     getSelect,
     getTextArea,
   } from "../../../lib/dom";
+  import { renderAdminIntake } from "../../../lib/intake-admin-panel";
+  import { escapeHtml } from "../../../lib/intake-format";
   import { orpc } from "../../../lib/orpc";
 
   const root = document.querySelector("[data-project-id]");
-  const projectIdAttr =
-    root instanceof HTMLElement ? root.dataset.projectId : undefined;
-  if (!projectIdAttr) {
+  if (!(root instanceof HTMLElement && root.dataset.projectId)) {
     throw new Error("Missing project root");
   }
-  const projectId = projectIdAttr;
+  const { projectId } = root.dataset;
+  if (!projectId) {
+    throw new Error("Missing project id");
+  }
   const nameEl = getById("project-name");
   const metaEl = getById("project-meta");
   const milestoneList = getById("milestone-list");
@@ -112,15 +174,91 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
   const statusEl = getById("detail-status");
   const milestoneForm = getForm("milestone-form");
   const requirementForm = getForm("requirement-form");
+  const intakeList = getById("intake-list");
+  const intakeProgress = getById("intake-progress");
+  const intakeLive = getById("intake-live");
+  const intakeBanner = getById("intake-banner");
+  const intakeBannerTitle = getById("intake-banner-title");
+  const intakeBannerDetail = getById("intake-banner-detail");
+  const templateForm = getForm("intake-template-form");
+  const templateSelect = getSelect("intake-template");
+  const replaceEmpty = getInput("intake-replace-empty");
 
-  function statusLabel(value: string) {
+  function projectStatusLabel(value: string) {
     return value.replaceAll("_", " ");
+  }
+
+  async function loadIntake() {
+    const intake = await orpc.admin.intake.list({ projectId });
+    renderAdminIntake({
+      intake,
+      intakeBanner,
+      intakeBannerDetail,
+      intakeBannerTitle,
+      intakeList,
+      intakeLive,
+      intakeProgress,
+      refresh: loadIntake,
+    });
+  }
+
+  async function loadTemplates() {
+    const templates = await orpc.admin.intake.listTemplates();
+    for (const template of templates) {
+      const option = document.createElement("option");
+      option.value = template.id;
+      option.textContent = `${template.label} (${template.itemCount} items)`;
+      templateSelect.add(option);
+    }
   }
 
   async function loadProject() {
     const project = await orpc.admin.projects.get({ id: projectId });
     nameEl.textContent = project.name;
-    metaEl.textContent = `${project.clientName} · ${statusLabel(project.status)}`;
+    metaEl.textContent = `${project.clientName} · ${projectStatusLabel(project.status)}`;
+    renderAdminIntake({
+      intake: project.intake,
+      intakeBanner,
+      intakeBannerDetail,
+      intakeBannerTitle,
+      intakeList,
+      intakeLive,
+      intakeProgress,
+      refresh: loadIntake,
+    });
+  }
+
+  function wireMilestoneControls() {
+    for (const select of milestoneList.querySelectorAll("select")) {
+      select.addEventListener("change", (event) => {
+        const { target } = event;
+        if (!(target instanceof HTMLSelectElement)) {
+          return;
+        }
+        const { milestoneId } = target.dataset;
+        orpc.admin.milestones
+          .updateStatus({
+            id: milestoneId ?? "",
+            status: target.value as "pending" | "in_progress" | "completed",
+          })
+          .catch(() => undefined);
+      });
+    }
+
+    for (const button of milestoneList.querySelectorAll(
+      "[data-remove-milestone]"
+    )) {
+      button.addEventListener("click", () => {
+        if (!(button instanceof HTMLButtonElement)) {
+          return;
+        }
+        const id = button.dataset.removeMilestone ?? "";
+        orpc.admin.milestones
+          .remove({ id })
+          .then(loadMilestones)
+          .catch(() => undefined);
+      });
+    }
   }
 
   async function loadMilestones() {
@@ -135,7 +273,7 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
       .map(
         (item) => `
       <li class="flex flex-col gap-2 rounded-lg border border-(--border-subtle) bg-(--bg-surface) px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <span class="text-(--text-primary) text-sm">${item.title}</span>
+        <span class="text-(--text-primary) text-sm">${escapeHtml(item.title)}</span>
         <div class="flex items-center gap-2">
           <select class="rounded border border-(--border-subtle) bg-(--bg-canvas) px-2 py-1 text-xs" data-milestone-id="${item.id}">
             <option value="pending" ${item.status === "pending" ? "selected" : ""}>Pending</option>
@@ -148,29 +286,22 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
       )
       .join("");
 
-    for (const select of milestoneList.querySelectorAll("select")) {
-      select.addEventListener("change", async (event) => {
-        const target = event.target;
-        if (!(target instanceof HTMLSelectElement)) {
-          return;
-        }
-        await orpc.admin.milestones.updateStatus({
-          id: target.dataset.milestoneId ?? "",
-          status: target.value as "pending" | "in_progress" | "completed",
-        });
-      });
-    }
+    wireMilestoneControls();
+  }
 
-    for (const button of milestoneList.querySelectorAll(
-      "[data-remove-milestone]"
+  function wireRequirementControls() {
+    for (const button of requirementList.querySelectorAll(
+      "[data-remove-requirement]"
     )) {
-      button.addEventListener("click", async () => {
+      button.addEventListener("click", () => {
         if (!(button instanceof HTMLButtonElement)) {
           return;
         }
-        const id = button.dataset.removeMilestone ?? "";
-        await orpc.admin.milestones.remove({ id });
-        await loadMilestones();
+        const id = button.dataset.removeRequirement ?? "";
+        orpc.admin.requirements
+          .remove({ id })
+          .then(loadRequirements)
+          .catch(() => undefined);
       });
     }
   }
@@ -188,52 +319,75 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
         (item) => `
       <article class="rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-5">
         <div class="flex items-start justify-between gap-3">
-          <h3 class="font-medium text-(--text-primary)">${item.title}</h3>
+          <h3 class="font-medium text-(--text-primary)">${escapeHtml(item.title)}</h3>
           <button class="text-rose-600 text-xs dark:text-rose-400" data-remove-requirement="${item.id}" type="button">Remove</button>
         </div>
-        <p class="mt-2 whitespace-pre-wrap text-(--text-secondary) text-sm">${item.body}</p>
+        <p class="mt-2 whitespace-pre-wrap text-(--text-secondary) text-sm">${escapeHtml(item.body)}</p>
       </article>`
       )
       .join("");
 
-    for (const button of requirementList.querySelectorAll(
-      "[data-remove-requirement]"
-    )) {
-      button.addEventListener("click", async () => {
-        if (!(button instanceof HTMLButtonElement)) {
-          return;
-        }
-        const id = button.dataset.removeRequirement ?? "";
-        await orpc.admin.requirements.remove({ id });
-        await loadRequirements();
-      });
-    }
+    wireRequirementControls();
   }
 
-  milestoneForm.addEventListener("submit", async (event) => {
+  templateForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    const title = getInput("milestone-title").value;
-    const status = getSelect("milestone-status").value as
-      | "pending"
-      | "in_progress"
-      | "completed";
-    await orpc.admin.milestones.create({ projectId, status, title });
-    milestoneForm.reset();
-    await loadMilestones();
-  });
-
-  requirementForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const title = getInput("requirement-title").value;
-    const body = getTextArea("requirement-body").value;
-    await orpc.admin.requirements.create({ body, projectId, title });
-    requirementForm.reset();
-    await loadRequirements();
-  });
-
-  Promise.all([loadProject(), loadMilestones(), loadRequirements()]).catch(
-    () => {
-      statusEl.textContent = "Failed to load project details.";
+    const templateId = templateSelect.value as "brochure" | "web_app" | "seo";
+    if (!templateId) {
+      return;
     }
-  );
+    orpc.admin.intake
+      .applyTemplate({
+        projectId,
+        replaceEmptyOnly: replaceEmpty.checked,
+        templateId,
+      })
+      .then(async () => {
+        intakeLive.textContent = "Template applied";
+        await loadIntake();
+      })
+      .catch((error: unknown) => {
+        statusEl.textContent =
+          error instanceof Error ? error.message : "Unable to apply template";
+      });
+  });
+
+  milestoneForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const { value: title } = getInput("milestone-title");
+    const { value: status } = getSelect("milestone-status");
+    orpc.admin.milestones
+      .create({
+        projectId,
+        status: status as "pending" | "in_progress" | "completed",
+        title,
+      })
+      .then(async () => {
+        milestoneForm.reset();
+        await loadMilestones();
+      })
+      .catch(() => undefined);
+  });
+
+  requirementForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const { value: title } = getInput("requirement-title");
+    const { value: body } = getTextArea("requirement-body");
+    orpc.admin.requirements
+      .create({ body, projectId, title })
+      .then(async () => {
+        requirementForm.reset();
+        await loadRequirements();
+      })
+      .catch(() => undefined);
+  });
+
+  Promise.all([
+    loadProject(),
+    loadMilestones(),
+    loadRequirements(),
+    loadTemplates(),
+  ]).catch(() => {
+    statusEl.textContent = "Failed to load project details.";
+  });
 </script>

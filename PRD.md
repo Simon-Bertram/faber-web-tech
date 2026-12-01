@@ -133,7 +133,7 @@ Portal was drafted as “v2” in an earlier PRD; it is **already in product**.
 
 Ship in phase order; tick “Done when” boxes in [§10](#10-client-operations) as each phase lands.
 
-- [ ] **Phase 1** — Asset and content collection (intake checklist + private R2)
+- [x] **Phase 1** — Asset and content collection (intake checklist + private R2)
 - [ ] **Phase 2** — Scoped estimator + extended `contact_inquiries` qualification (builds on outstanding v1 persistence / status)
 - [ ] **Phase 3** — UK service agreement acceptance + deposit record
 - [ ] **Phase 4** — Lightweight PM (staging URL, status line, change-request log)
@@ -248,12 +248,12 @@ flowchart LR
 
 #### Done when
 
-- [ ] Required items block onboarding complete until `submitted` or `accepted`
-- [ ] File uploads use signed R2 URLs; metadata in D1; bucket is private
-- [ ] Credential items never persist plaintext passwords
-- [ ] Admin can accept or request revision with one comment
-- [ ] Brochure / web app / SEO templates seed a checklist
-- [ ] Client and admin see the same progress count
+- [x] Required items block onboarding complete until `accepted` (submitted = client progress only)
+- [x] File uploads use signed R2 URLs; metadata in D1; bucket is private
+- [x] Credential items never persist plaintext passwords
+- [x] Admin can accept or request revision with one comment
+- [x] Brochure / web app / SEO templates seed a checklist
+- [x] Client and admin see the same progress count
 
 ---
 

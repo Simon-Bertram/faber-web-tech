@@ -18,6 +18,9 @@ import { type EvlogVariables, evlog } from "evlog/hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 
+import type { ServerBindings } from "./bindings";
+import { handleIntakeR2 } from "./intake-r2";
+
 function isGetSessionPath(path: string): boolean {
   return (
     path === "/api/auth/get-session" ||
@@ -61,15 +64,6 @@ initLogger({
   },
 });
 
-interface ServerBindings {
-  ADMIN_EMAILS: string;
-  BETTER_AUTH_SECRET: string;
-  BETTER_AUTH_URL: string;
-  CORS_ORIGIN: string;
-  DB: D1Database;
-  EMAIL: SendEmail;
-}
-
 const app = new Hono<{ Bindings: ServerBindings } & EvlogVariables>();
 
 app.use(
@@ -89,6 +83,8 @@ app.use(
 app.use(
   "/*",
   cors({
+    allowHeaders: ["Content-Type", "Content-Length"],
+    allowMethods: ["GET", "HEAD", "POST", "PUT", "OPTIONS"],
     credentials: true,
     origin: (origin, c) => corsOriginFromList(c.env.CORS_ORIGIN, origin),
   })
@@ -119,6 +115,10 @@ app.use("*", async (c, next) => {
 
 app.on(["POST", "GET"], "/api/auth/*", (c) =>
   createAuth(c.env).handler(c.req.raw)
+);
+
+app.on(["PUT", "GET", "HEAD", "OPTIONS"], "/intake/r2/:token", (c) =>
+  handleIntakeR2(c)
 );
 
 export const apiHandler = new OpenAPIHandler(appRouter, {

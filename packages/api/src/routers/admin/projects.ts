@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { adminProcedure } from "../../index";
 import { newId } from "../../lib/ids";
+import { listIntakeForProject } from "../../lib/intake/queries";
 
 const projectStatusSchema = z.enum(["active", "completed", "archived"]);
 
@@ -63,7 +64,12 @@ export const adminProjectsRouter = {
         throw new ORPCError("NOT_FOUND", { message: "Project not found" });
       }
 
-      return row;
+      const intake = await listIntakeForProject(context.db, input.id);
+
+      return {
+        ...row,
+        intake,
+      };
     }),
 
   list: adminProcedure

@@ -10,6 +10,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { protectedProcedure } from "../../index";
+import { listIntakeForProject } from "../../lib/intake/queries";
 
 export const clientProjectsRouter = {
   get: protectedProcedure
@@ -72,8 +73,11 @@ export const clientProjectsRouter = {
         (item) => item.status === "completed"
       ).length;
 
+      const intake = await listIntakeForProject(context.db, input.id);
+
       return {
         ...row,
+        intake,
         milestones,
         progress: {
           completed: completedCount,

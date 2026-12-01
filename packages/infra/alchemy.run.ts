@@ -30,6 +30,8 @@ export const db = Cloudflare.D1.Database("database", {
   migrations: "../../packages/db/migrations",
 });
 
+export const intakeAssets = Cloudflare.R2.Bucket("intake-assets");
+
 function parseAllowedCorsOrigin(value: string): string | undefined {
   return parseAllowedCorsOrigins(value)[0];
 }
@@ -113,6 +115,7 @@ function serverEnv(
     CORS_ORIGIN: corsOrigin,
     DB: db,
     EMAIL: contactEmail,
+    INTAKE_ASSETS: intakeAssets,
     TURNSTILE_HOSTNAMES: turnstileHostnamesConfig(turnstileHostnames),
     ...(isProduction
       ? {}
@@ -143,6 +146,7 @@ export default Alchemy.Stack(
       : {};
 
     yield* db;
+    yield* intakeAssets;
 
     const configuredCorsOrigin = getOrUndefined(
       yield* Config.option(Config.String("CORS_ORIGIN"))
