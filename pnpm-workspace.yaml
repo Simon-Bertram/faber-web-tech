@@ -4,7 +4,7 @@ packages:
 # Keep Effect platform packages aligned with effect@4.0.4 (Alchemy beta.83 peers ^4.0.0).
 # Keep @emnapi/* on 1.11.x so @astrojs/check (astro2tsx) does not mix core@1 with runtime@2-beta.
 overrides:
-  "@effect/platform-node-shared": "4.0.4"
+  "@effect/platform-node-shared": "4.2.1"
   "@emnapi/core": "1.11.3"
   "@emnapi/runtime": "1.11.3"
   hono: "catalog:"
@@ -14,11 +14,11 @@ allowBuilds:
   msgpackr-extract: true
   workerd: true
 catalog:
-  dotenv: ^17.4.2
+  dotenv: ^18.0.10
   zod: ^4.6.7
   typescript: ^6.0.3
   "@types/node": ^26.6.11
-  "@cloudflare/workers-types": ^5.20261115.1
+  "@cloudflare/workers-types": ^5.20261205.1
   hono: ^4.13.23
   "@orpc/client": ^1.17.3
   "@orpc/server": ^1.17.3

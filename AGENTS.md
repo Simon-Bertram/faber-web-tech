@@ -1,258 +1,101 @@
 # Project Overview
 
 ## Vision
-A marketing and client management platform for a solo web developer. The public-facing site acts as a lead generation engine optimized for speed and conversion, emphasizing business outcomes (profitability, operational efficiency). The authenticated portal provides clients with transparent project tracking, serving as a premium touchpoint that differentiates the agency from competitors.
+
+Marketing and client-management platform for a solo web developer. The public site is a fast lead engine focused on business outcomes; the authenticated portal gives clients transparent project tracking as a premium delivery touchpoint.
 
 ## Tech Stack
 
-- **Frontend**: Astro
-- **Backend**: Hono
-- **Hosting**: Cloudflare Workers
-- **Typesafe API**: oRPC
-- **Database ORM**: Drizzle ORM
-- **Database**: Cloudflare D1
-- **Authentication**: Better-Auth
-- **Bot verification**: Cloudflare Turnstile (see [docs/turnstile.md](docs/turnstile.md) — production vs local test keys; never allow localhost on the production widget)
-- **Observability**: Evlog (see [docs/logging.md](docs/logging.md))
-- **Dependencies**: pnpm catalog / workspace (see [docs/dependencies.md](docs/dependencies.md))
-- **Cursor agent hooks**: after-edit Ultracite + stop `tsc -b` gate (see [docs/cursor-hooks.md](docs/cursor-hooks.md))
+- **Public site**: Astro + Tailwind — zero-JS by default
+- **Client portal interactivity**: Preact islands (`preact/hooks`, `@preact/signals`) — not React
+- **Backend**: Hono on Cloudflare Workers
+- **API**: oRPC · **ORM**: Drizzle · **DB**: Cloudflare D1
+- **Auth**: Better-Auth
+- **Bot verification**: Cloudflare Turnstile ([docs/turnstile.md](docs/turnstile.md) — never allow localhost on the production widget)
+- **Observability**: Evlog ([docs/logging.md](docs/logging.md))
+- **Dependencies**: pnpm catalog / workspace ([docs/dependencies.md](docs/dependencies.md))
+- **Agent hooks**: after-edit Ultracite + stop `tsc -b` ([docs/cursor-hooks.md](docs/cursor-hooks.md))
+
+Portal operator flows: [docs/client-portal.md](docs/client-portal.md).
 
 ---
 
-# Agent Routing & Workflow Guidelines
+# Agent Routing & Workflows
 
 ## Directory & Package Map
 
-| Directory / Package | Role & Technology | Key Files to Examine / Modify |
+| Directory / Package | Role | Key paths |
 | :--- | :--- | :--- |
-| `apps/web` | Frontend UI (Astro, TailwindCSS) | Pages (`src/pages`), Components (`src/components`), Layouts (`src/layouts`), Styles (`src/styles`), Middleware (`src/middleware.ts`), Client API callers (`src/lib/orpc.ts`, `src/lib/auth-client.ts`) |
-| `apps/server` | API runtime on Cloudflare Workers (Hono) | Server entry (`src/index.ts`), CORS, Hono route handlers, oRPC OpenAPI fetch handlers, Better-Auth handler |
-| `packages/api` | End-to-end typesafe API definitions (oRPC) | Routers (`src/routers/`), Context (`src/context.ts`), procedure contracts, input/output validation schemas |
-| `packages/auth` | Authentication logic (Better-Auth) | Auth configuration (`src/index.ts`), session definitions, plugins |
-| `packages/db` | Database layer (Drizzle ORM & Cloudflare D1) | Table schemas (`src/schema/`), D1 SQL migrations (`migrations/`), Drizzle Kit metadata (`drizzle/`), client instantiation (`src/index.ts`) |
-| `packages/infra` | Infrastructure-as-Code (Alchemy & Cloudflare) | Worker topologies, D1 database definitions, KV namespaces, and environment wiring in `alchemy.run.ts` |
-| `packages/env` | Shared environment validation | Environment schemas and validation logic |
-| `packages/config` | Shared tooling configuration | Shared configs across workspace packages |
+| `apps/web` | Astro UI + Preact islands | `src/pages`, `src/components`, `src/layouts`, `src/styles`, `src/middleware.ts`, `src/lib/orpc.ts`, `src/lib/auth-client.ts` |
+| `apps/server` | Hono Worker API | `src/index.ts` |
+| `packages/api` | oRPC procedures & schemas | `src/routers/`, `src/context.ts` |
+| `packages/auth` | Better-Auth config | `src/index.ts` |
+| `packages/db` | Drizzle schema & D1 migrations | `src/schema/`, `migrations/`, `drizzle/`, `src/index.ts` |
+| `packages/infra` | Alchemy / Cloudflare wiring | `alchemy.run.ts` |
+| `packages/env` | Shared env validation | — |
+| `packages/config` | Shared tooling config | — |
 
-## Skill Routing Matrix
+## When to Load What
 
-Always activate and follow the corresponding skill before beginning specialized work:
+Activate the matching skill or follow the glob rule before specialized work:
 
-- **Frontend & UI / Conversion Optimization**:
-  - `modern-web-guidance`: Consult for modern CSS, layout patterns, container queries, view transitions, and accessible web standards.
-  - `debug-optimize-lcp` & `chrome-devtools`: Consult for performance audits, Core Web Vitals (CWV), Largest Contentful Paint (LCP), and browser inspection.
-  - `a11y-debugging`: Consult for accessibility checks, keyboard navigation, tap targets, and ARIA attributes.
-- **Authentication & Security**:
-  - `better-auth-best-practices`: Core Better-Auth server/client configuration, plugins, and session management.
-  - `better-auth-security-best-practices`: Rate limiting, secret management, CSRF protection, trusted origins, and cookie security.
-  - `email-and-password-best-practices`: Password policies, verification flows, and credential authentication.
-- **Observability & Logging**:
-  - `review-logging-patterns` & `build-audit-logs`: Implementing wide events, Evlog structured logging, audit trails, and drain adapters.
-- **Backend (Hono)**:
-  - `hono`: Hono routing, middleware, context, and request testing patterns. Use when editing `apps/server` or other Hono handlers.
-- **Monorepo & Code Standards**:
-  - `turborepo`: Managing task pipelines, caching, and monorepo boundaries in `turbo.json`.
-  - `ultracite`: Linting and formatting rules via Biome (`pnpm dlx ultracite fix`).
+| Area | Load |
+| :--- | :--- |
+| Astro / marketing UI | Rules `10-astro`, `20-tailwind`, `30-wcag` |
+| Preact islands / portal UI (`.tsx`) | Rule `21-preact` — no `react` / `react-dom` |
+| Auth | Skills `better-auth-best-practices`, `better-auth-security-best-practices`, `email-and-password-best-practices` |
+| Hono / oRPC | Skill `hono` + rule `40-hono-orpc` |
+| Database | Rule `50-drizzle-d1` |
+| Logging / audit | Skills `review-logging-patterns`, `build-audit-logs` + rule `60-evlog` |
+| Monorepo / lint | Skills `turborepo`, `ultracite` |
 
 ## Recommended Order of Edits
 
-To preserve type safety, prevent broken builds, and ensure smooth data flow, follow these dependency-aware edit orders:
+### 1. Full-stack feature (bottom-up)
 
-### 1. Full-Stack Feature Flow (Bottom-Up)
-When adding a new end-to-end capability:
-1. **Infrastructure & Environment** (`packages/infra`, `packages/env`): Declare any new Cloudflare bindings (D1, KV, Images) or environment variables in `alchemy.run.ts`.
-2. **Database Schema & Migrations** (`packages/db`): Define new tables or fields in `packages/db/src/schema/`, then run `pnpm run db:generate`.
-3. **Authentication & Authorization** (`packages/auth`): Update Better-Auth models, permissions, or plugins if the feature impacts user access.
-4. **API Contracts & Procedures** (`packages/api`): Build typed oRPC procedures, input schemas, and query/mutation resolvers using DB and auth context.
-5. **Backend Server Mounting** (`apps/server`): Expose procedures in the router or attach new Hono middleware/routes if outside oRPC.
-6. **Frontend Consumption & UI** (`apps/web`): Build Astro components, pages, forms, and interactive islands consuming `orpc` or `authClient`.
-7. **Standards Verification**: Run `pnpm dlx ultracite fix` and `pnpm run check-types`.
+1. `packages/infra` / `packages/env` — bindings & env
+2. `packages/db` — schema, then `pnpm run db:generate`
+3. `packages/auth` — if access model changes
+4. `packages/api` — procedures & Zod schemas
+5. `apps/server` — mount routes / middleware
+6. `apps/web` — Astro pages; Preact islands only where client interactivity is required
+7. Verify: `pnpm dlx ultracite fix` and `pnpm run check-types`
 
-### 2. Frontend-Only Edits (Astro & UI)
-When refining UI, responsiveness, or conversion flows:
-1. Update markup, layouts, and styles under `apps/web/src/`.
-2. Ensure accessibility standards using `a11y-debugging`.
-3. Check performance implications using `debug-optimize-lcp`.
-4. Run `pnpm dlx ultracite fix`.
+### 2. Frontend-only
 
-### 3. Backend & API-Only Edits (Hono & oRPC)
-When changing server endpoints or business logic:
-1. Review the `hono` skill before changing Hono handlers in `apps/server`.
-2. Touch `packages/db` if data models need updating (and regenerate migrations).
-3. Update procedures, validators, or routers in `packages/api/src/routers/`.
-4. Verify Hono handlers in `apps/server/src/index.ts`.
-5. Run `pnpm run check-types`.
+1. Edit under `apps/web/src/` (`.astro` first; Preact `.tsx` per rule `21-preact`)
+2. Follow `30-wcag` for a11y
+3. `pnpm dlx ultracite fix`
 
-### 4. Authentication Edits (Better-Auth)
-When configuring auth providers, policies, or session handling:
-1. Review `better-auth-best-practices` and `better-auth-security-best-practices`.
-2. Modify auth setup in `packages/auth/src/index.ts`.
-3. Update auth schema in `packages/db/src/schema/auth.ts` if adding plugins with custom tables; run `pnpm run db:generate`.
-4. Update client-side authentication calls in `apps/web/src/lib/auth-client.ts` or `apps/web/src/middleware.ts`.
+### 3. Backend & API-only
 
-### 5. Infrastructure Edits (Cloudflare / Alchemy)
-When modifying Cloudflare resources, bindings, or deployment topology:
-1. Modify `packages/infra/alchemy.run.ts`.
-2. Mirror any new bindings in `apps/web/src/env.d.ts` and `apps/server/src/index.ts`.
-3. Test locally using `alchemy dev` or stage deployments.
+1. Skill `hono` before changing `apps/server`
+2. `packages/db` if models change (`pnpm run db:generate`)
+3. `packages/api/src/routers/`
+4. Confirm mounts in `apps/server/src/index.ts`
+5. `pnpm run check-types`
+
+### 4. Authentication
+
+1. Skills `better-auth-best-practices` + `better-auth-security-best-practices`
+2. `packages/auth/src/index.ts`
+3. Auth schema in `packages/db/src/schema/auth.ts` if needed → `pnpm run db:generate`
+4. Client: `apps/web/src/lib/auth-client.ts`, `apps/web/src/middleware.ts`
+
+### 5. Infrastructure
+
+1. `packages/infra/alchemy.run.ts`
+2. Mirror bindings in `apps/web/src/env.d.ts` and `apps/server/src/index.ts`
+3. Test with `alchemy dev` or a stage deploy
 
 ---
 
-# Ultracite Code Standards
+# Verification & Tooling
 
-This project uses **Ultracite**, a zero-config preset that enforces strict code quality standards through automated formatting and linting.
-
-## Quick Reference
-
-- **Format code**: `pnpm dlx ultracite fix`
-- **Check for issues**: `pnpm dlx ultracite check`
-- **Diagnose setup**: `pnpm dlx ultracite doctor`
-
-Biome (the underlying engine) provides robust linting and formatting. Most issues are automatically fixable.
-
----
-
-## Core Principles
-
-Write code that is **accessible, performant, type-safe, and maintainable**. Focus on clarity and explicit intent over brevity.
-
-### Type Safety & Explicitness
-
-- Use explicit types for function parameters and return values when they enhance clarity
-- Prefer `unknown` over `any` when the type is genuinely unknown
-- Use const assertions (`as const`) for immutable values and literal types
-- Leverage TypeScript's type narrowing instead of type assertions
-- Use meaningful variable names instead of magic numbers - extract constants with descriptive names
-
-### Modern JavaScript/TypeScript
-
-- Use arrow functions for callbacks and short functions
-- Prefer `for...of` loops over `.forEach()` and indexed `for` loops
-- Use optional chaining (`?.`) and nullish coalescing (`??`) for safer property access
-- Prefer template literals over string concatenation
-- Use destructuring for object and array assignments
-- Use `const` by default, `let` only when reassignment is needed, never `var`
-
-### Async & Promises
-
-- Always `await` promises in async functions - don't forget to use the return value
-- Use `async/await` syntax instead of promise chains for better readability
-- Handle errors appropriately in async code with try-catch blocks
-- Don't use async functions as Promise executors
-
-### React & JSX
-
-- Use function components over class components
-- Call hooks at the top level only, never conditionally
-- Specify all dependencies in hook dependency arrays correctly
-- Use the `key` prop for elements in iterables (prefer unique IDs over array indices)
-- Nest children between opening and closing tags instead of passing as props
-- Don't define components inside other components
-- Use semantic HTML and ARIA attributes for accessibility:
-  - Provide meaningful alt text for images
-  - Use proper heading hierarchy
-  - Add labels for form inputs
-  - Include keyboard event handlers alongside mouse events
-  - Use semantic elements (`<button>`, `<nav>`, etc.) instead of divs with roles
-
-### Error Handling & Debugging
-
-- Remove `console.log`, `debugger`, and `alert` statements from production code
-- Throw `Error` objects with descriptive messages, not strings or other values
-- Use `try-catch` blocks meaningfully - don't catch errors just to rethrow them
-- Prefer early returns over nested conditionals for error cases
-
-### Code Organization
-
-- Keep functions focused and under reasonable cognitive complexity limits
-- Extract complex conditions into well-named boolean variables
-- Use early returns to reduce nesting
-- Prefer simple conditionals over nested ternary operators
-- Group related code together and separate concerns
-
-### Security
-
-- Add `rel="noopener"` when using `target="_blank"` on links
-- Avoid `dangerouslySetInnerHTML` unless absolutely necessary
-- Don't use `eval()` or assign directly to `document.cookie`
-- Validate and sanitize user input
-
-### Performance
-
-- Avoid spread syntax in accumulators within loops
-- Use top-level regex literals instead of creating them in loops
-- Prefer specific imports over namespace imports
-- Avoid barrel files (index files that re-export everything)
-- Use proper image components (e.g., Next.js `<Image>`) over `<img>` tags
-
-### Framework-Specific Guidance
-
-**React 19+:**
-
-- Use ref as a prop instead of `React.forwardRef`
-
-### Comments
-
-Prefer self-documenting names and structure. Add a small number of short **why**-comments at non-obvious spots only—not what the syntax already says.
-
-Comment when:
-
-- Intent or tradeoff is non-obvious (security short-circuit, dual error paths, single source of truth across layers)
-- A reader would reasonably ask “why is this done this way?”
-
-Do not comment:
-
-- Field labels, class strings, obvious `required`, or line-by-line narration
-- Restating types, names, or control flow that the code already shows
-
-Prefer one comment per non-obvious block over many line comments.
-
-Examples in this codebase:
-
-- Contact form frontmatter: why `getActionResult` / `isInputError` split field vs form errors; why values re-bind after a failed submit
-- Honeypot: why `company_website` is off-screen / `tabindex="-1"` and treated as success when filled
-- Options module: why one module feeds UI + Zod + email labels
-- Action handler: clarify honeypot short-circuit returning success only where that outcome is non-obvious
-
----
-
-## Testing
-
-- Write assertions inside `it()` or `test()` blocks
-- Avoid done callbacks in async tests - use async/await instead
-- Don't use `.only` or `.skip` in committed code
-- Keep test suites reasonably flat - avoid excessive `describe` nesting
-
-## When Biome Can't Help
-
-Biome's linter will catch most issues automatically. Focus your attention on:
-
-1. **Business logic correctness** - Biome can't validate your algorithms
-2. **Meaningful naming** - Use descriptive names for functions, variables, and types
-3. **Architecture decisions** - Component structure, data flow, and API design
-4. **Edge cases** - Handle boundary conditions and error states
-5. **User experience** - Accessibility, performance, and usability considerations
-6. **Comments** - Follow the Comments subsection above; prefer self-documenting code over narration
-
----
-
-# Package Manager Execution Guidelines
-
-For catalog bumps, holds, and the safe update workflow, see [docs/dependencies.md](docs/dependencies.md).
-
-## Which Should You Use in a pnpm Project?
-
-Inside a pnpm project or workspace, use the following rules of thumb:
-
-- **For one-off utilities and scaffolding:** Use `pnpm dlx` (e.g., `pnpm dlx create-next-app@latest my-app`, `pnpm dlx knip`).
-  - *Why:* It avoids mixing npm's caching mechanism with pnpm, leverages pnpm’s hardlink store for speed, and guarantees that local `node_modules` don't accidentally shadow or mutate the command you intend to run.
-- **For running dependencies already in `package.json`:** Use `pnpm <cmd>` or `pnpm exec <cmd>` (e.g., `pnpm eslint .` or `pnpm exec eslint .`).
-  - *Why:* These run directly from your project's locked dependencies, ensuring team-wide version parity. Avoid using `npx` or `pnpm dlx` for dependencies you have already installed, as `dlx` will needlessly reinstall them remotely, and `npx` adds unnecessary overhead.
-- **When to use `npx`:** Only fall back to `npx` if a specific tool explicitly requires npm's environment or if you are running in an environment where pnpm is not installed.
-
----
-
-Most formatting and common issues are automatically fixed by Biome. Run `pnpm dlx ultracite fix` before committing to ensure compliance.
+- Format: `pnpm dlx ultracite fix` · check: `pnpm dlx ultracite check`
+- Types: `pnpm run check-types` (also gated on agent stop — [docs/cursor-hooks.md](docs/cursor-hooks.md))
+- Prefer short **why**-comments at non-obvious spots; Ultracite/Biome cover the rest — see the `ultracite` skill for standards Biome cannot enforce
+- Package manager: `pnpm` / `pnpm dlx` only — catalog bumps in [docs/dependencies.md](docs/dependencies.md)
 
 <!-- BEGIN:turborepo-agent-rules -->
 
