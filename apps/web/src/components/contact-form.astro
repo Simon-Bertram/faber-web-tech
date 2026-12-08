@@ -17,6 +17,12 @@ const formError =
     ? result.error.message
     : undefined;
 
+const interest = Astro.url.searchParams.get("interest");
+const interestPrefill =
+  interest === "ai-automation"
+    ? "I’d like help building the AI first-step plan from the Business Booster."
+    : "";
+
 // Re-bind posted values after a failed submit (Astro clears inputs on re-render otherwise).
 // The action runtime clones the request body, so formData() is still readable here.
 const values: Partial<
@@ -34,6 +40,8 @@ if (result?.error && Astro.request.method === "POST") {
   } catch {
     // Body unavailable — leave fields empty rather than fail the page.
   }
+} else if (interestPrefill) {
+  values.message = interestPrefill;
 }
 
 const fieldClass =

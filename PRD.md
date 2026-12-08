@@ -1,7 +1,7 @@
 # Product Requirements Document (PRD)
 
 **Product:** Faber Web — developer portfolio, lead generation, and client portal  
-**Document version:** 1.1  
+**Document version:** 1.2  
 **Status:** Living checklist (reflects the codebase)  
 **Primary domain:** [faberwebtech.com](https://faberwebtech.com)
 
@@ -119,7 +119,7 @@ Portal was drafted as “v2” in an earlier PRD; it is **already in product**.
 
 ### v1 — Outstanding
 
-- [ ] **AI Business Booster questionnaire** — 3–4 progressive steps on operational bottlenecks / stack; client + server validation; email gate; show tailored recommendation; persist to D1 `ai_questionnaire_leads`
+- [x] **AI Business Booster questionnaire** — 3–4 progressive steps on operational bottlenecks / stack; client + server validation; email gate; show tailored recommendation; persist to D1 `ai_questionnaire_leads`
 - [ ] **D1 `contact_inquiries`** — persist contact submissions aligned with the live form (including budget and timeline), in addition to email notification
 - [ ] **Lead status workflow** — e.g. `new` → `reviewed` → `contacted` → `archived` for inquiries (and questionnaire leads as appropriate)
 - [ ] Wire questionnaire conversion KPI once the feature is live (do not retire the CTA experiment solely because the questionnaire ships)
@@ -136,7 +136,7 @@ Ship in phase order; tick “Done when” boxes in [§10](#10-client-operations)
 - [x] **Phase 1** — Asset and content collection (intake checklist + private R2)
 - [ ] **Phase 2** — Scoped estimator + extended `contact_inquiries` qualification (builds on outstanding v1 persistence / status)
 - [ ] **Phase 3** — UK service agreement acceptance + deposit record
-- [ ] **Phase 4** — Lightweight PM (staging URL, status line, change-request log)
+- [ ] **Phase 4** — Lightweight PM (pinned links, status line, change requests, activity feed, client sign-off)
 
 ### Out of scope (separate PRD)
 
@@ -182,7 +182,7 @@ inquiry → qualified lead → accepted agreement + deposit
 
 - One lead may become one project (admin links or creates the project after win).
 - The agreement **snapshot is immutable after acceptance**.
-- Intake gates “onboarding complete”; milestones and change requests run after kickoff.
+- Intake gates “onboarding complete” (all required items **accepted**); milestones and change requests run after kickoff.
 - Requirements remain the agreed scope list; change requests are post-kickoff deltas.
 
 ```mermaid
@@ -209,7 +209,7 @@ flowchart LR
 
 ### Phase 1 — Asset and content collection
 
-**Outcome:** Clients cannot mark onboarding complete until required copy, brand assets, and DNS/CMS handoffs are submitted. Stops email-thread logo and copy chase.
+**Outcome:** Clients cannot complete onboarding until required copy, brand assets, and DNS/CMS handoffs are **accepted** by the admin. Stops email-thread logo and copy chase.
 
 **Why first:** Unblocks delivery immediately on existing projects; no sales-funnel dependency.
 
@@ -217,43 +217,57 @@ flowchart LR
 
 | Actor | Behavior |
 | --- | --- |
-| **Client** | Sees an intake checklist on the project page with progress (“4 of 7 required”). Submits file / text / link / credential-handoff per item. Empty state: “No intake items yet.” Upload/validation errors stay inline on the item. |
-| **Admin** | Applies a template (brochure site, web app, SEO/content), toggles required, accepts items, or sets `needs_revision` with one comment. Sees the same progress. |
-| **Gate** | Onboarding complete only when every **required** item is `submitted` or `accepted`. Optional items do not block. |
+| **Client** | Sees an intake checklist on `/dashboard/projects/[id]` with separate **client progress** (“N of M submitted / ready for review”) and an action banner (“Action needed: X items waiting on you” vs “With Faber Web Tech: all intake items received”). Submits file / text / link / credential-handoff per item; optional `clientNote` for context; can flag **Need help / don’t have this** (`needs_help`) with a required note. Empty state: “No intake items yet.” Upload/validation errors stay inline. Helper text under each label explains formats and handoff steps. A static next-step line explains that kickoff locks in after all required items are accepted. |
+| **Admin** | Applies a template (brochure / web app / SEO), toggles required, edits helper text, accepts items, or sets `needs_revision` with one `adminComment`. Sees the same progress counters (accepted vs awaiting client vs awaiting admin). |
+| **Gate** | **Onboarding complete** only when every **required** item is `accepted`. `submitted` and `needs_help` count as client progress / awaiting admin — they do **not** unlock the gate. `needs_revision` and `missing` keep the ball with the client. Optional items do not block. |
+| **Files** | `intake_asset` is 1-to-many on an item. Clients add or delete individual files while the item is editable (`missing` / `submitted` / `needs_revision` / `needs_help`). Signed-URL mint rejects disallowed MIME types and sizes over `MAX_INTAKE_ASSET_BYTES` (25 MB). |
+| **Auth & notify** | Portal login is Better-Auth **email OTP** (not magic links; no portal invite email). Intake emails notify on client submit, needs help, admin revision, and accept, each linking to the project page. |
+| **A11y / UX** | Keyboard-focusable `<input type="file">`; `aria-live="polite"` for upload/status feedback; status badges use text (and icons where present) plus color; revision `adminComment` shown in a high-contrast alert above resubmit. |
 
-#### Data (illustrative)
+#### Data (matches schema)
 
-- **`intake_item`** — `projectId`, `label`, `kind` (`file` \| `text` \| `link` \| `credential_handoff`), `required` (bool), `status` (`missing` \| `submitted` \| `accepted` \| `needs_revision`), `sortOrder`, optional `adminComment`, `textValue` / `linkUrl` as appropriate, timestamps.
-- **`intake_asset`** (for `file` kind) — `intakeItemId`, R2 object key, filename, contentType, sizeBytes, uploaderUserId, createdAt.
-- **Templates** — seed or admin-defined sets of items for brochure / web app / SEO; applying a template creates `intake_item` rows for a project.
+- **`intake_item`** — `projectId`, `label`, optional `helperText`, `kind` (`file` \| `text` \| `link` \| `credential_handoff`), `required` (bool), `status` (`missing` \| `submitted` \| `needs_help` \| `accepted` \| `needs_revision`), `sortOrder`, optional `adminComment`, optional `clientNote`, `textValue` / `linkUrl` / credential fields as appropriate, timestamps.
+- **`intake_asset`** (for `file` kind) — `intakeItemId`, R2 `objectKey`, filename, contentType, sizeBytes, uploaderUserId, createdAt. Multiple rows per item.
+- **Templates** — brochure / web app / SEO seed sets with helper text; applying a template creates `intake_item` rows for a project.
 
 **Credentials:** Never store raw passwords. `credential_handoff` = short note + optional link, or a “shared via password manager” confirmation checkbox.
 
-**Security:** Private Cloudflare R2 bucket; short-lived signed upload/download URLs; D1 holds metadata only; portal routes remain behind existing Better-Auth project access.
+**Security:** Private Cloudflare R2 bucket; short-lived signed upload/download URLs; D1 holds metadata only; MIME/size enforced when minting upload URLs; portal routes remain behind existing Better-Auth project access.
 
 #### Non-goals
 
 - Public/CDN asset hosting for marketing site media.
-- Full DAM, version history beyond replace-and-resubmit, or client-side password vaults.
+- Full DAM, version history beyond per-file add/delete + resubmit, or client-side password vaults.
 - Blocking milestone edits until intake is complete (gate is onboarding complete only).
+- Portal invite / magic-link onboarding emails (OTP signup + admin link access only).
 
 #### Build order
 
 1. Add R2 binding in infra/env; private bucket.
 2. Schema: `intake_item`, `intake_asset` (+ relations on `project`); migration.
-3. oRPC: admin template apply / item CRUD / accept / request revision; client list / submit text|link|handoff; signed URL mint + confirm upload; “onboarding complete” derived query.
-4. Client UI: checklist + progress on existing project detail.
+3. oRPC: admin template apply / item CRUD / accept / request revision; client list / submit text|link|handoff / request help; signed URL mint + confirm upload + delete asset; “onboarding complete” derived query; intake notification emails.
+4. Client UI: checklist + progress + action banner on existing project detail.
 5. Admin UI: template apply + review actions on admin project detail.
 6. `ultracite fix` + `check-types`.
 
 #### Done when
 
-- [x] Required items block onboarding complete until `accepted` (submitted = client progress only)
-- [x] File uploads use signed R2 URLs; metadata in D1; bucket is private
+- [x] Required items block onboarding complete until `accepted` (submitted / needs_help = client progress only)
+- [x] File uploads use signed R2 URLs; metadata in D1; bucket is private; MIME and max size enforced on mint
+- [x] Clients can add/delete individual assets on a multi-file item while editable
+- [x] `clientNote` and `helperText` on items; templates seed helper text
+- [x] `needs_help` status with required note; counts as awaiting admin, not onboarding complete
 - [x] Credential items never persist plaintext passwords
 - [x] Admin can accept or request revision with one comment
 - [x] Brochure / web app / SEO templates seed a checklist
-- [x] Client and admin see the same progress count
+- [x] Client and admin see the same progress counters; project page shows ball-in-court banner
+- [x] Intake status emails (submit / needs help / revision / accepted) with project deep link
+- [x] Email OTP login; keyboard file input; `aria-live` status region; next-step kickoff line
+
+#### Phase 1 follow-ups (not shipped)
+
+- [ ] Richer file reassurance: image thumbnail and/or filename + size + upload-time file card after upload
+- [ ] Notification emails deep-link to the specific intake item (`#intake-item-…`), not only the project page
 
 ---
 
@@ -360,45 +374,53 @@ flowchart LR
 
 ### Phase 4 — Lightweight project management
 
-**Outcome:** Clients see high-level milestone status, a staging link, and a single timestamped change-request log — visibility without a second Linear/Trello for the operator.
+**Outcome:** Clients see high-level milestone status, pinned project links, a change-request log, a read-only activity feed, and one-click sign-offs — visibility without a second Linear/Trello for the operator.
 
-**Why last:** Portal already has milestones and requirements; this phase trims the client surface and adds change requests + staging, after intake and commercial flow exist.
+**Why last:** Portal already has milestones and requirements; this phase trims the client surface and adds change requests, pinned links, activity, and sign-off after intake and commercial flow exist.
 
 #### User-facing behavior
 
 | Surface | Behavior |
 | --- | --- |
-| **Milestones** | Keep existing client-visible statuses only: `pending` \| `in_progress` \| `completed`. Admin creates/updates; client read-only. |
-| **Project** | Add `stagingUrl` (nullable) and a short `statusLine` (one-line human summary). Client sees link when set; empty = hide the row. |
-| **Change requests** | Client creates: title + body. Log is timestamped. Status: `requested` \| `accepted` \| `declined` \| `done`. Only admin changes status. Empty state: “No change requests yet.” |
+| **Milestones** | Keep existing client-visible statuses: `pending` \| `in_progress` \| `completed`. Admin creates/updates status. Client is read-only except **Approve milestone** when the admin has marked it ready for sign-off (stores `userId` + `timestamp_ms`; immutable once set). |
+| **Pinned links** | Compact bar on the project page: `stagingUrl`, `liveUrl`, and signed agreement (URL or PDF link once Phase 3 exists). Hide empty slots. |
+| **Project** | Short `statusLine` (one-line human summary). Phase-aware next-step footer under the current phase (e.g. after intake → kickoff; during delivery → next milestone). |
+| **Change requests** | Client creates: title + body. Log is timestamped. Status: `requested` \| `accepted` \| `declined` \| `done`. Admin triages status. When a change request is `accepted`, client can **Approve change request** (stores `userId` + `timestamp_ms`) so scope/billing sign-off is unambiguous. Empty state: “No change requests yet.” |
+| **Activity feed** | Read-only chronological log of key events (e.g. agreement accepted, intake item accepted, change request created / status changed, milestone / CR client sign-off). Shared source of truth — not a chat thread. |
 | **Requirements** | Remain the scope checklist (pre-agreed). Change requests are post-kickoff deltas so scope boundaries stay queryable later (e.g. for agents). |
 
 #### Data
 
-- Extend **`project`**: `stagingUrl`, `statusLine` (short text).
-- **`change_request`**: `projectId`, `title`, `body`, `status`, `authorUserId`, createdAt, updatedAt.
-- **`milestone`**: keep current status enum; no board columns, assignees, or estimates.
+- Extend **`project`**: `stagingUrl`, `liveUrl`, `statusLine` (short text); optional agreement link field or join to Phase 3 `agreement` once shipped.
+- **`change_request`**: `projectId`, `title`, `body`, `status`, `authorUserId`, optional `approvedByUserId` / `approvedAt`, createdAt, updatedAt.
+- **`milestone`**: keep current status enum; add optional client sign-off fields (`approvedByUserId`, `approvedAt`); no board columns, assignees, or estimates.
+- **`project_activity`** (or equivalent): `projectId`, `kind`, `summary`, optional `actorUserId`, `createdAt`; append-only from server events.
 
 #### Non-goals
 
 - Boards, sprints, time tracking, @mentions, email digests, or file attachments on change requests (use intake / R2 for files).
 - Replacing requirements with change requests.
-- Client-editable milestones.
+- Free-form client editing of milestone fields or CR status (client may only approve when the admin has put the item in a sign-off-ready state).
+- Chat / comment threads on the activity feed.
 
 #### Build order
 
-1. Schema: project fields + `change_request`; migration.
-2. oRPC: admin update staging/statusLine and change-request status; client list milestones (existing), create/list change requests.
-3. Client project page: staging link, status line, milestones, change-request form + log.
-4. Admin project page: edit staging/statusLine; triage change requests.
+1. Schema: project pinned-link + statusLine fields, `change_request`, milestone/CR sign-off columns, activity table; migration.
+2. oRPC: admin update staging/live/statusLine and change-request status; client list milestones (existing), create/list change requests, approve milestone/CR; append + list activity.
+3. Client project page: pinned links bar, status line, next-step footer, milestones + approve, change-request form + log + approve, activity feed.
+4. Admin project page: edit pinned links / statusLine; triage change requests; mark milestones ready for sign-off.
 5. `ultracite fix` + `check-types`.
 
 #### Done when
 
-- [ ] Client sees milestone statuses, optional staging URL, and status line
-- [ ] Client can submit a change request; only admin updates its status
+- [ ] Client sees milestone statuses, optional staging / live / agreement links, and status line
+- [ ] Empty pinned-link slots are hidden
+- [ ] Client can submit a change request; only admin updates its workflow status
+- [ ] Client can one-click approve a milestone and an accepted change request; approval stores userId + timestamp_ms
+- [ ] Read-only activity feed shows key project events chronologically
+- [ ] Phase-aware next-step footer is visible on the project page
 - [ ] Requirements and change requests remain separate lists
-- [ ] No board / sprint / assignee UI added
+- [ ] No board / sprint / assignee / chat UI added
 - [ ] Existing project access rules still gate all reads/writes
 
 ---
@@ -417,4 +439,4 @@ flowchart LR
 1. When shipping a checklist item, flip `[ ]` → `[x]` and note the PR or date in the commit message if useful.
 2. Add new ideas under the appropriate version; prefer a new version section over bloating v1. For client operations, flip Phase “Done when” boxes in §10 as each phase ships.
 3. Resolve conflicts with the live product by updating this file — the codebase and this PRD should agree.
-4. Keep deep runbooks in `docs/` (e.g. Turnstile, logging, CTA experiment); link from here rather than duplicating.
+4. Keep deep runbooks in `docs/` (e.g. Turnstile, logging, CTA experiment, [client portal](docs/client-portal.md)); link from here rather than duplicating.

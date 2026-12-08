@@ -78,6 +78,51 @@ const outcomes: OutcomePath[] = [
     <div class="grid gap-6 lg:grid-cols-3">
       {outcomes.map((outcome) => {
           const styles = accentStyles[outcome.accent];
+          const isEfficiency = outcome.accent === "tertiary";
+
+          if (isEfficiency) {
+            return (
+              <article
+                class={`flex h-full flex-col rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-6 shadow-sm transition-all ${styles.hoverBorder} hover:shadow-md sm:p-7`}
+              >
+                <span
+                  class={`mb-4 inline-flex w-fit rounded-full px-2.5 py-0.5 font-mono font-semibold text-xs uppercase tracking-wider ${styles.badgeBg} ${styles.text}`}
+                >
+                  {outcome.tag}
+                </span>
+                <h3 class="mb-3 font-bold text-(--text-primary) text-xl leading-snug tracking-tight">
+                  {outcome.problem}
+                </h3>
+                <p class="mb-6 flex-1 text-(--text-secondary) text-sm leading-relaxed">
+                  {outcome.copy}
+                </p>
+                <div class="space-y-3">
+                  <a
+                    class={`inline-flex items-center gap-1.5 font-semibold text-sm uppercase tracking-wider ${styles.text} hover:underline focus-visible:outline-none focus-visible:ring-(--primary) focus-visible:ring-2`}
+                    href={outcome.href}
+                  >
+                    {outcome.linkLabel}
+                    <ChevronRightIcon
+                      aria-hidden="true"
+                      class="h-4 w-4"
+                      role="img"
+                    />
+                  </a>
+                  <p class="text-(--text-muted) text-sm leading-snug">
+                    Or unlock a free first-step plan in about a minute —{" "}
+                    <a
+                      class={`${styles.text} font-semibold underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-(--primary) focus-visible:ring-2`}
+                      href="/boost"
+                    >
+                      AI Business Booster
+                    </a>
+                    .
+                  </p>
+                </div>
+              </article>
+            );
+          }
+
           return (
             <a
               class={`group flex h-full flex-col rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-6 shadow-sm transition-all ${styles.hoverBorder} hover:shadow-md focus-visible:outline-none focus-visible:ring-(--primary) focus-visible:ring-2 sm:p-7`}

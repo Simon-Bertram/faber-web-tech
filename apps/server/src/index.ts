@@ -83,7 +83,7 @@ app.use(
 app.use(
   "/*",
   cors({
-    allowHeaders: ["Content-Type", "Content-Length"],
+    allowHeaders: ["Content-Type", "Content-Length", "x-captcha-response"],
     allowMethods: ["GET", "HEAD", "POST", "PUT", "OPTIONS"],
     credentials: true,
     origin: (origin, c) => corsOriginFromList(c.env.CORS_ORIGIN, origin),

@@ -26,9 +26,14 @@ export interface AppSession {
   userId: string;
 }
 
+export interface RequestLog {
+  set: (fields: Record<string, unknown>) => void;
+}
+
 export interface CreateContextOptions {
   context: {
     env: AuthBindings;
+    get?: (key: "log") => RequestLog | undefined;
     req: { raw: Request };
   };
 }
@@ -75,11 +80,15 @@ export async function createContext({ context }: CreateContextOptions) {
     };
   }
 
+  const log =
+    typeof context.get === "function" ? context.get("log") : undefined;
+
   return {
     adminEmails: bindings.ADMIN_EMAILS,
     bindings,
     db,
     headers: context.req.raw.headers,
+    log,
     session,
   };
 }

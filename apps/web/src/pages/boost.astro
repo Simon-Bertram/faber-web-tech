@@ -1,0 +1,49 @@
+---
+import AiBoosterQuestionnaire from "../components/ai-booster-questionnaire.astro";
+import Footer from "../components/Footer.astro";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  description="Answer three quick questions and unlock a practical AI first-step plan for the work eating your week — about a minute, no account."
+  title="AI Business Booster | Faber Web Tech"
+>
+  <section
+    class="relative overflow-hidden border-(--border-subtle) border-b py-16 md:py-24"
+  >
+    <div
+      aria-hidden="true"
+      class="-translate-x-1/2 pointer-events-none absolute top-0 left-1/2 -z-10 h-87.5 w-150 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,92,0,0.12),transparent_70%)] blur-3xl"
+    ></div>
+
+    <div
+      class="mx-auto grid max-w-5xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-14 lg:px-8"
+    >
+      <div>
+        <span
+          class="mb-4 inline-block rounded-full border border-(--tertiary)/30 bg-(--tertiary-container) px-3.5 py-1 font-mono font-semibold text-(--tertiary) text-xs uppercase tracking-widest"
+        >
+          AI Business Booster
+        </span>
+        <h1
+          class="mb-4 font-extrabold text-3xl text-(--text-primary) leading-tight tracking-tight sm:text-4xl"
+        >
+          Find the one AI move that buys your week back.
+        </h1>
+        <p class="mb-6 text-(--text-secondary) text-lg leading-relaxed">
+          Three taps about where work piles up. Unlock a short, practical
+          first-step plan — built for busy operators, not research demos.
+        </p>
+        <ul class="space-y-3 font-mono text-(--text-muted) text-sm">
+          <li>About a minute · no account</li>
+          <li>Instant plan on this page</li>
+          <li>Reliable workflows first, agents only if needed</li>
+        </ul>
+      </div>
+
+      <AiBoosterQuestionnaire />
+    </div>
+  </section>
+
+  <Footer />
+</Layout>

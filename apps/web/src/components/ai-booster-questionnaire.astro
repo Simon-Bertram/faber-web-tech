@@ -1,0 +1,188 @@
+---
+const fieldClass =
+  "min-h-11 w-full rounded border border-(--border-subtle) bg-(--bg-canvas) px-4 py-2.5 text-(--text-primary) placeholder:text-(--text-muted) transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)";
+const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
+---
+
+<div
+  class="rounded-2xl border border-(--border-subtle) bg-(--bg-surface) p-5 shadow-(--card-shadow) sm:p-8"
+  data-ai-booster
+>
+  <div class="mb-6">
+    <div class="mb-2 flex items-center justify-between gap-3">
+      <p
+        class="font-mono font-semibold text-(--primary) text-xs uppercase tracking-widest"
+        data-booster-progress-label
+      >
+        Step 1 of 4
+      </p>
+      <button
+        class="invisible inline-flex min-h-11 items-center justify-center rounded px-3 font-semibold text-(--text-secondary) text-sm transition-colors hover:text-(--text-primary) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)"
+        data-booster-back
+        type="button"
+      >
+        Back
+      </button>
+    </div>
+    <div
+      aria-hidden="true"
+      class="h-2 overflow-hidden rounded-full bg-(--bg-muted)"
+    >
+      <div
+        class="h-full origin-left scale-x-[0.25] rounded-full bg-(--primary)"
+        data-booster-progress-fill
+      ></div>
+    </div>
+    <p aria-live="polite" class="sr-only" data-booster-status>Step 1 of 4</p>
+  </div>
+
+  <div aria-hidden="false" data-booster-step="1">
+    <h2
+      class="mb-2 font-extrabold text-(--text-primary) text-xl tracking-tight sm:text-2xl"
+    >
+      Where does time leak most?
+    </h2>
+    <p class="mb-5 text-(--text-secondary) text-sm leading-relaxed">
+      Pick the one that eats the most hours this week.
+    </p>
+    <div
+      aria-label="Where time leaks"
+      class="grid gap-3"
+      data-booster-options
+      role="radiogroup"
+    ></div>
+  </div>
+
+  <div aria-hidden="true" class="hidden" data-booster-step="2">
+    <h2
+      class="mb-2 font-extrabold text-(--text-primary) text-xl tracking-tight sm:text-2xl"
+    >
+      What are you still doing by hand?
+    </h2>
+    <p class="mb-5 text-(--text-secondary) text-sm leading-relaxed">
+      One tap. We’ll design around the busywork, not the buzzwords.
+    </p>
+    <div
+      aria-label="Manual tasks"
+      class="grid gap-3"
+      data-booster-options
+      role="radiogroup"
+    ></div>
+  </div>
+
+  <div aria-hidden="true" class="hidden" data-booster-step="3">
+    <h2
+      class="mb-2 font-extrabold text-(--text-primary) text-xl tracking-tight sm:text-2xl"
+    >
+      What do you already use?
+    </h2>
+    <p class="mb-5 text-(--text-secondary) text-sm leading-relaxed">
+      We’ll meet your stack where it is — no rip-and-replace lecture.
+    </p>
+    <div
+      aria-label="Current tools"
+      class="grid gap-3"
+      data-booster-options
+      role="radiogroup"
+    ></div>
+  </div>
+
+  <div aria-hidden="true" class="hidden" data-booster-step="4">
+    <h2
+      class="mb-2 font-extrabold text-(--text-primary) text-xl tracking-tight sm:text-2xl"
+    >
+      Unlock your first-step plan
+    </h2>
+    <p class="mb-5 text-(--text-secondary) text-sm leading-relaxed">
+      Drop your email and we’ll reveal a short, practical plan for the
+      bottleneck you just named — no account, no spam pitch.
+    </p>
+
+    <form class="relative space-y-5" data-booster-form>
+      <div>
+        <label class={labelClass} for="booster-email">
+          Email <span class="text-(--primary)">*</span>
+        </label>
+        <input
+          autocomplete="email"
+          class={fieldClass}
+          data-booster-email
+          id="booster-email"
+          name="email"
+          required
+          type="email"
+        >
+      </div>
+
+      <!-- Hidden honeypot: real users never see/tab here; bots that fill it are dropped server-side. -->
+      <div
+        aria-hidden="true"
+        class="absolute left-[-9999px] h-0 w-0 overflow-hidden"
+      >
+        <label for="booster-company-website">Company website</label>
+        <input
+          autocomplete="off"
+          data-booster-honeypot
+          id="booster-company-website"
+          name="company_website"
+          tabindex="-1"
+          type="text"
+        >
+      </div>
+
+      <div id="booster-turnstile"></div>
+
+      <p
+        class="hidden text-rose-600 text-sm dark:text-rose-400"
+        data-booster-form-error
+        role="alert"
+      ></p>
+
+      <button
+        class="inline-flex h-12 w-full items-center justify-center rounded bg-(--primary) px-8 font-semibold text-sm text-white uppercase tracking-wider shadow-lg transition-all hover:bg-(--primary-hover) hover:shadow-[0_4px_20px_var(--primary-glow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+        data-booster-submit
+        type="submit"
+      >
+        Send me the plan
+      </button>
+      <p class="text-(--text-muted) text-sm leading-snug">
+        Instant on-page plan. I only use your email to follow up if you want
+        help building it.
+      </p>
+    </form>
+  </div>
+
+  <div aria-hidden="true" aria-live="polite" class="hidden" data-booster-result>
+    <p
+      class="mb-2 font-mono font-semibold text-(--primary) text-xs uppercase tracking-widest"
+    >
+      Unlocked
+    </p>
+    <h2
+      class="mb-3 font-extrabold text-(--text-primary) text-2xl tracking-tight"
+      data-booster-result-headline
+    >
+      Your AI first-step plan
+    </h2>
+    <p
+      class="mb-6 text-(--text-secondary) leading-relaxed"
+      data-booster-result-body
+    ></p>
+    <a
+      class="inline-flex h-12 items-center justify-center rounded bg-(--primary) px-8 font-semibold text-sm text-white uppercase tracking-wider shadow-lg transition-all hover:bg-(--primary-hover) hover:shadow-[0_4px_20px_var(--primary-glow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) active:scale-[0.98]"
+      data-booster-result-cta
+      href="/contact?interest=ai-automation"
+    >
+      Build this with me
+    </a>
+  </div>
+</div>
+
+<script>
+  import { initAiBoosterQuestionnaire } from "../lib/ai-booster-questionnaire";
+
+  const root = document.querySelector<HTMLElement>("[data-ai-booster]");
+  if (root) {
+    initAiBoosterQuestionnaire(root);
+  }
+</script>

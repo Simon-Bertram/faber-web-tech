@@ -10,6 +10,7 @@ import { clientIntakeRouter } from "./client/intake";
 import { clientProjectsRouter } from "./client/projects";
 import { healthRouter } from "./health";
 import { meRouter } from "./me";
+import { questionnaireRouter } from "./questionnaire";
 
 export const appRouter = {
   admin: {
@@ -26,6 +27,7 @@ export const appRouter = {
   },
   healthCheck: healthRouter.check,
   me: meRouter,
+  questionnaire: questionnaireRouter,
 };
 
 export type AppRouter = typeof appRouter;
