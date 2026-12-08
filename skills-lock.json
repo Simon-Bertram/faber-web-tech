@@ -1,55 +1,56 @@
 {
-  "version": 2,
   "skills": {
     "better-auth-best-practices": {
-      "source": "better-auth/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "better-auth/best-practices/SKILL.md",
-      "computedHash": ""
+      "source": "better-auth/skills",
+      "sourceType": "github"
     },
     "better-auth-security-best-practices": {
-      "source": "better-auth/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "security/SKILL.md",
-      "computedHash": ""
+      "source": "better-auth/skills",
+      "sourceType": "github"
     },
     "build-audit-logs": {
-      "source": "evlog.dev",
-      "sourceUrl": "https://www.evlog.dev",
-      "sourceType": "well-known",
       "computedHash": "",
+      "source": "evlog.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://www.evlog.dev",
       "wellKnownDigest": "sha256:1602c48107604d925c3338071ca539d72f9af1df21ba5b6e8f1977c1668e32c5"
     },
     "email-and-password-best-practices": {
-      "source": "better-auth/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "better-auth/emailAndPassword/SKILL.md",
-      "computedHash": ""
+      "source": "better-auth/skills",
+      "sourceType": "github"
     },
     "hono": {
-      "source": "honojs/skills",
-      "sourceType": "github",
+      "computedHash": "b9aa6ed86fce02216f2f43c4b5c651ba0055f0785a568d84fc446721fc832172",
       "skillPath": "skills/hono/SKILL.md",
-      "computedHash": "b9aa6ed86fce02216f2f43c4b5c651ba0055f0785a568d84fc446721fc832172"
+      "source": "honojs/skills",
+      "sourceType": "github"
     },
     "review-logging-patterns": {
-      "source": "evlog.dev",
-      "sourceUrl": "https://www.evlog.dev",
-      "sourceType": "well-known",
       "computedHash": "",
+      "source": "evlog.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://www.evlog.dev",
       "wellKnownDigest": "sha256:ecded78fbf0708a43d4a833bf0e90e3b9b1cdb6ffb1e13a02b59db036b9bafc7"
     },
     "turborepo": {
-      "source": "vercel/turborepo",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/turborepo/SKILL.md",
-      "computedHash": ""
+      "source": "vercel/turborepo",
+      "sourceType": "github"
     },
     "ultracite": {
-      "source": "haydenbleasel/ultracite",
-      "sourceType": "github",
+      "commit": "3005ae545f33ee7431d6d54524a420ee38eb433f",
+      "computedHash": "3d6db81e34b5bb93ace2a8a39f0c58310e0be607f5fccab19ca27612c8f28e28",
       "skillPath": "skills/ultracite/SKILL.md",
-      "computedHash": "702877da4013c9efecb967c4693f869e04d12d1d119a28653b81404d59faa395"
+      "source": "haydenbleasel/ultracite",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

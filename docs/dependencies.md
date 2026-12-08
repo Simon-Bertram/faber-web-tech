@@ -9,7 +9,7 @@ This monorepo uses **pnpm** with a **catalog** so shared packages resolve to one
 | Shared versions | [`pnpm-workspace.yaml`](../pnpm-workspace.yaml) `catalog:` | Consumers use `"catalog:"` in their `package.json`. |
 | Overrides | same file, `overrides:` | Effect, `@emnapi/*`, and `hono` are intentional. Change them with the coupled package, not casually. |
 | Alchemy beta pins | `minimumReleaseAgeExclude` | Keep in sync when bumping `alchemy` / `@alchemy.run/*`. |
-| App-local deps | package `package.json` | e.g. `astro`, `gsap`, `tailwindcss`, `tsdown`, `turbo`, `ultracite`, `@biomejs/biome`. |
+| App-local deps | package `package.json` | e.g. `astro`, `gsap`, `tailwindcss`, `tsdown`, `turbo`, `ultracite`, `oxlint`, `oxfmt`. |
 
 Catalog packages today include `dotenv`, `zod`, `typescript`, `@types/node`, `@cloudflare/workers-types`, `hono`, `@orpc/*`, `better-auth`, and `evlog`.
 
@@ -40,7 +40,7 @@ If a single bump breaks types or build, revert that pin (or fix a real regressio
 
 Do not chase these in a routine safe pass:
 
-- **Majors:** `typescript`, `dotenv`, `ultracite` (move Biome with Ultracite, not alone).
+- **Majors:** `typescript`, `dotenv`, `ultracite` (move `oxlint` / `oxfmt` peers with Ultracite, not alone).
 - **Alchemy + Effect:** bump `alchemy`, `@alchemy.run/*`, `effect`, `@effect/platform-*`, the `@effect/platform-node-shared` override, and matching `minimumReleaseAgeExclude` entries together. Smoke infra types / `alchemy` scripts in that PR.
 - **`@libsql/client` `0.x`:** treat minor bumps as potentially breaking.
 

@@ -4,6 +4,7 @@ export const CTA_COOKIE_NAME = "fwt_exp_cta_v1" as const;
 export const CTA_EXCLUDE_COOKIE = "fwt_exp_exclude" as const;
 
 export const CTA_VARIANTS = ["control", "variant"] as const;
+
 export type CtaVariant = (typeof CTA_VARIANTS)[number];
 
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;

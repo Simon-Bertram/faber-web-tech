@@ -8,12 +8,15 @@ export async function hydrateIntakeThumbnails(root: HTMLElement) {
   await Promise.all(
     images.map(async (img) => {
       const assetId = img.dataset.thumbFor;
+
       if (!assetId) {
         return;
       }
+
       try {
         const { url } = await orpc.client.intake.getDownloadUrl({ assetId });
         img.src = url;
+
         if (!img.alt) {
           img.alt = "Uploaded intake image";
         }

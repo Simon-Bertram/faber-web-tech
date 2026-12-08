@@ -4,6 +4,7 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
 
 const fieldClass =
   "min-h-11 w-full rounded border border-(--border-subtle) bg-(--bg-canvas) px-4 py-2.5 text-(--text-primary) placeholder:text-(--text-muted) transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)";
+
 const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
 ---
 
@@ -11,10 +12,10 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
 <PortalLayout active="clients" title="Clients - Admin" variant="admin">
   <div class="space-y-8">
     <div>
-      <h1 class="font-display font-bold text-3xl text-(--text-primary)">
+      <h1 class="font-display text-3xl font-bold text-(--text-primary)">
         Clients
       </h1>
-      <p class="mt-1 text-(--text-secondary) text-sm">
+      <p class="mt-1 text-sm text-(--text-secondary)">
         Agency-facing client profiles linked to projects.
       </p>
     </div>
@@ -23,15 +24,19 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
       class="space-y-4 rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-5"
       id="create-client-form"
     >
-      <h2 class="font-display font-semibold text-(--text-primary) text-lg">
+      <h2 class="font-display text-lg font-semibold text-(--text-primary)">
         New client
       </h2>
       <div>
-        <label class={labelClass} for="client-name">Name</label>
-        <input class={fieldClass} id="client-name" name="name" required>
+        <label class={labelClass} for="client-name">
+          Name
+        </label>
+        <input class={fieldClass} id="client-name" name="name" required />
       </div>
       <div>
-        <label class={labelClass} for="client-notes">Notes</label>
+        <label class={labelClass} for="client-notes">
+          Notes
+        </label>
         <textarea
           class={fieldClass}
           id="client-notes"
@@ -40,11 +45,11 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
         ></textarea>
       </div>
       <p
-        class="hidden text-rose-600 text-sm dark:text-rose-400"
+        class="hidden text-sm text-rose-600 dark:text-rose-400"
         id="client-error"
       ></p>
       <button
-        class="inline-flex min-h-11 items-center justify-center rounded bg-(--primary) px-4 py-2 font-semibold text-sm text-white transition-colors hover:bg-(--primary-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) disabled:opacity-50"
+        class="inline-flex min-h-11 items-center justify-center rounded bg-(--primary) px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-(--primary-hover) focus-visible:ring-2 focus-visible:ring-(--primary) focus-visible:outline-none disabled:opacity-50"
         type="submit"
       >
         Create client
@@ -52,7 +57,7 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
     </form>
 
     <div class="space-y-3" id="client-list">
-      <p class="text-(--text-muted) text-sm">Loading…</p>
+      <p class="text-sm text-(--text-muted)">Loading…</p>
     </div>
   </div>
 </PortalLayout>
@@ -70,9 +75,11 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
   async function loadClients() {
     try {
       const clients = await orpc.admin.clients.list();
+
       if (clients.length === 0) {
         list.innerHTML =
           '<p class="text-(--text-muted) text-sm">No clients yet.</p>';
+
         return;
       }
 
@@ -100,9 +107,11 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
     event.preventDefault();
     errorEl.classList.add("hidden");
     const submit = form.querySelector("button[type='submit']");
+
     if (!(submit instanceof HTMLButtonElement)) {
       return;
     }
+
     submit.disabled = true;
 
     try {

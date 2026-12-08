@@ -21,6 +21,12 @@ declare global {
   }
 }
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
 export async function waitForTurnstile(
   timeoutMs = 15_000
 ): Promise<TurnstileApi> {
@@ -28,20 +34,17 @@ export async function waitForTurnstile(
     return window.turnstile;
   }
 
-  return await new Promise((resolve, reject) => {
-    const started = Date.now();
-    const timer = setInterval(() => {
-      if (window.turnstile) {
-        clearInterval(timer);
-        resolve(window.turnstile);
-        return;
-      }
-      if (Date.now() - started >= timeoutMs) {
-        clearInterval(timer);
-        reject(new Error("Turnstile failed to load"));
-      }
-    }, 50);
-  });
+  const started = Date.now();
+
+  while (Date.now() - started < timeoutMs) {
+    await sleep(50);
+
+    if (window.turnstile) {
+      return window.turnstile;
+    }
+  }
+
+  throw new Error("Turnstile failed to load");
 }
 
 export async function renderTurnstileWidget(

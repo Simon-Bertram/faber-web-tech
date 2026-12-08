@@ -10,17 +10,19 @@ import {
 
 <PortalLayout active="settings" title="Account settings" variant="client">
   <div class="mx-auto max-w-md">
-    <h1 class="mb-2 font-display font-bold text-2xl text-(--text-primary)">
+    <h1 class="mb-2 font-display text-2xl font-bold text-(--text-primary)">
       Account settings
     </h1>
-    <p class="mb-6 text-(--text-secondary) text-sm">
+    <p class="mb-6 text-sm text-(--text-secondary)">
       Optionally set a password for sign-in when email is slow. You can always
       use email one-time codes instead.
     </p>
 
     <form class="space-y-4" id="password-form">
       <div>
-        <label class={authLabelClass} for="new-password">New password</label>
+        <label class={authLabelClass} for="new-password">
+          New password
+        </label>
         <input
           autocomplete="new-password"
           class={authFieldClass}
@@ -29,15 +31,15 @@ import {
           name="new-password"
           required
           type="password"
-        >
-        <p class="mt-1.5 text-(--text-muted) text-xs">
+        />
+        <p class="mt-1.5 text-xs text-(--text-muted)">
           At least {MIN_PASSWORD_LENGTH} characters. No special character rules.
         </p>
       </div>
       <div>
-        <label class={authLabelClass} for="confirm-password"
-          >Confirm password</label
-        >
+        <label class={authLabelClass} for="confirm-password">
+          Confirm password
+        </label>
         <input
           autocomplete="new-password"
           class={authFieldClass}
@@ -46,14 +48,16 @@ import {
           name="confirm-password"
           required
           type="password"
-        >
+        />
       </div>
       <p
-        class="hidden text-rose-600 text-sm dark:text-rose-400"
+        class="hidden text-sm text-rose-600 dark:text-rose-400"
         id="form-error"
       ></p>
-      <p class="hidden text-(--text-secondary) text-sm" id="form-status"></p>
-      <button class={authButtonClass} type="submit">Save password</button>
+      <p class="hidden text-sm text-(--text-secondary)" id="form-status"></p>
+      <button class={authButtonClass} type="submit">
+        Save password
+      </button>
     </form>
   </div>
 </PortalLayout>
@@ -62,19 +66,24 @@ import {
   import { MIN_PASSWORD_LENGTH } from "../../lib/auth-ui";
   import { orpc } from "../../lib/orpc";
 
-  const form = document.getElementById("password-form") as HTMLFormElement;
-  const newPassword = document.getElementById(
-    "new-password"
+  const form = document.querySelector("#password-form") as HTMLFormElement;
+
+  const newPassword = document.querySelector(
+    "#new-password"
   ) as HTMLInputElement;
-  const confirmPassword = document.getElementById(
-    "confirm-password"
+
+  const confirmPassword = document.querySelector(
+    "#confirm-password"
   ) as HTMLInputElement;
-  const formError = document.getElementById(
-    "form-error"
+
+  const formError = document.querySelector(
+    "#form-error"
   ) as HTMLParagraphElement;
-  const formStatus = document.getElementById(
-    "form-status"
+
+  const formStatus = document.querySelector(
+    "#form-status"
   ) as HTMLParagraphElement;
+
   const submitButton = form.querySelector(
     'button[type="submit"]'
   ) as HTMLButtonElement;
@@ -87,11 +96,14 @@ import {
     if (newPassword.value !== confirmPassword.value) {
       formError.textContent = "Passwords do not match.";
       formError.classList.remove("hidden");
+
       return;
     }
+
     if (newPassword.value.length < MIN_PASSWORD_LENGTH) {
       formError.textContent = `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
       formError.classList.remove("hidden");
+
       return;
     }
 

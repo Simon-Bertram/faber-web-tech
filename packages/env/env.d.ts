@@ -20,9 +20,8 @@ declare global {
 }
 
 declare module "cloudflare:workers" {
-  // biome-ignore lint/style/noNamespace: Cloudflare Env uses declaration merging
   namespace Cloudflare {
-    // biome-ignore lint/suspicious/noShadow: Worker Env is the Cloudflare module shape
+    // Empty interface required for Cloudflare Workers Env declaration merging
     export interface Env extends CloudflareEnv {}
   }
 }

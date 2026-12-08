@@ -18,21 +18,28 @@ function allowedCorsOrigins(corsOrigin) {
   if (!corsOrigin) {
     return [];
   }
+
   const origins = [];
+
   for (const part of corsOrigin.split(",")) {
     const value = part.trim();
+
     if (value.length === 0) {
       continue;
     }
+
     try {
       const { hostname, origin, protocol } = new URL(value);
+
       if (hostname.includes("*")) {
         continue;
       }
+
       if (protocol === "https:") {
         origins.push(origin);
         continue;
       }
+
       if (
         protocol === "http:" &&
         (hostname === "localhost" || hostname === "127.0.0.1")
@@ -43,12 +50,15 @@ function allowedCorsOrigins(corsOrigin) {
       // Skip values that are not a URL origin.
     }
   }
+
   return origins;
 }
+
 function corsOriginFromBinding(corsOrigin, requestOrigin) {
   if (!requestOrigin) {
     return;
   }
+
   return allowedCorsOrigins(corsOrigin).includes(requestOrigin)
     ? requestOrigin
     : undefined;
@@ -60,23 +70,30 @@ function isGetSessionPath(path) {
     path.startsWith("/api/auth/get-session/")
   );
 }
+
 function isHealthCheckPath(path) {
   return path === "/rpc/healthCheck" || path.startsWith("/rpc/healthCheck/");
 }
+
 function isNoisySuccess(path, status) {
   if (status !== undefined && status >= 400) {
     return false;
   }
+
   return isGetSessionPath(path) || isHealthCheckPath(path);
 }
+
 function createOptionalAxiomDrain() {
   const apiKey = env.AXIOM_API_KEY;
   const dataset = env.AXIOM_DATASET;
+
   if (!(apiKey && dataset)) {
     return;
   }
+
   return createAxiomDrain({ apiKey, dataset });
 }
+
 initLogger({
   env: { service: "faber-web-server" },
   pretty: false,
@@ -84,19 +101,24 @@ initLogger({
     rates: { info: 0 },
   },
 });
+
 const app = new Hono();
+
 app.use(
   evlog({
     drain: createOptionalAxiomDrain(),
     keep: (ctx) => {
       const path = ctx.path ?? "";
+
       if (isNoisySuccess(path, ctx.status)) {
         return;
       }
+
       ctx.shouldKeep = true;
     },
   })
 );
+
 app.use(
   "/*",
   cors({
@@ -104,29 +126,36 @@ app.use(
     origin: (origin, c) => corsOriginFromBinding(c.env.CORS_ORIGIN, origin),
   })
 );
+
 app.use("/*", async (c, next) => {
   await next();
+
   const allowed = corsOriginFromBinding(
     c.env.CORS_ORIGIN,
     c.req.header("origin")
   );
+
   if (allowed) {
     c.res.headers.set("Access-Control-Allow-Origin", allowed);
     c.res.headers.set("Access-Control-Allow-Credentials", "true");
     c.header("Vary", "Origin", { append: true });
   }
 });
+
 app.use("*", async (c, next) => {
   const identifyUser = createAuthMiddleware(createAuth(c.env), {
     exclude: ["/api/auth/**"],
     maskEmail: true,
   });
+
   await identifyUser(c.get("log"), c.req.raw.headers, c.req.path);
   await next();
 });
+
 app.on(["POST", "GET"], "/api/auth/*", (c) =>
   createAuth(c.env).handler(c.req.raw)
 );
+
 export const apiHandler = new OpenAPIHandler(appRouter, {
   interceptors: [
     onError((error) => {
@@ -139,6 +168,7 @@ export const apiHandler = new OpenAPIHandler(appRouter, {
     }),
   ],
 });
+
 export const rpcHandler = new RPCHandler(appRouter, {
   interceptors: [
     onError((error) => {
@@ -146,23 +176,31 @@ export const rpcHandler = new RPCHandler(appRouter, {
     }),
   ],
 });
+
 app.use("/*", async (c, next) => {
   const context = await createContext({ context: c });
+
   const rpcResult = await rpcHandler.handle(c.req.raw, {
     context,
     prefix: "/rpc",
   });
+
   if (rpcResult.matched) {
     return c.newResponse(rpcResult.response.body, rpcResult.response);
   }
+
   const apiResult = await apiHandler.handle(c.req.raw, {
     context,
     prefix: "/api-reference",
   });
+
   if (apiResult.matched) {
     return c.newResponse(apiResult.response.body, apiResult.response);
   }
+
   await next();
 });
+
 app.get("/", (c) => c.text("OK"));
+
 export default app;

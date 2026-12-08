@@ -26,7 +26,9 @@ export const manualTaskSchema = z.enum(manualTaskValues);
 export const softwareUsedSchema = z.enum(softwareUsedValues);
 
 export type Bottleneck = z.infer<typeof bottleneckSchema>;
+
 export type ManualTask = z.infer<typeof manualTaskSchema>;
+
 export type SoftwareUsed = z.infer<typeof softwareUsedSchema>;
 
 export interface QuestionnaireOption<T extends string> {

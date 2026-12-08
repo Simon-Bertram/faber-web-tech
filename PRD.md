@@ -34,17 +34,17 @@ Three-pillar drafts that omit SEO & GEO are superseded.
 
 ## 3. Technical architecture
 
-| Layer | Choice |
-| --- | --- |
-| Frontend | Astro (SSG/SSR hybrid, Islands for interactive widgets) |
-| Backend | Hono on Cloudflare Workers |
-| Typed API | oRPC |
-| Database | Cloudflare D1 + Drizzle ORM |
-| Auth | Better-Auth (sessions, roles, admin 2FA) |
-| Bot verification | Cloudflare Turnstile |
-| Email | Cloudflare Email Sending (contact lead notifications) |
-| Observability | Evlog (structured events → drain, e.g. Axiom) |
-| Infra | Alchemy (`packages/infra`) |
+| Layer            | Choice                                                  |
+| ---------------- | ------------------------------------------------------- |
+| Frontend         | Astro (SSG/SSR hybrid, Islands for interactive widgets) |
+| Backend          | Hono on Cloudflare Workers                              |
+| Typed API        | oRPC                                                    |
+| Database         | Cloudflare D1 + Drizzle ORM                             |
+| Auth             | Better-Auth (sessions, roles, admin 2FA)                |
+| Bot verification | Cloudflare Turnstile                                    |
+| Email            | Cloudflare Email Sending (contact lead notifications)   |
+| Observability    | Evlog (structured events → drain, e.g. Axiom)           |
+| Infra            | Alchemy (`packages/infra`)                              |
 
 ---
 

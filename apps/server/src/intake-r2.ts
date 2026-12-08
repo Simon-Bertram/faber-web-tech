@@ -23,19 +23,23 @@ async function handlePut(
   }
 ): Promise<Response> {
   const contentType = c.req.header("content-type");
+
   if (contentType !== payload.contentType) {
     return c.text("Content-Type must match the signed upload", 400);
   }
 
   const contentLengthHeader = c.req.header("content-length");
+
   if (contentLengthHeader) {
     const length = Number(contentLengthHeader);
+
     if (Number.isFinite(length) && length > 0 && length !== payload.sizeBytes) {
       return c.text("Content-Length must match the signed upload", 400);
     }
   }
 
   const { body } = c.req.raw;
+
   if (!body) {
     return c.text("Empty body", 400);
   }
@@ -57,6 +61,7 @@ async function handleGet(
   }
 ): Promise<Response> {
   const object = await c.env.INTAKE_ASSETS.get(payload.objectKey);
+
   if (!object) {
     return c.text("Not found", 404);
   }
@@ -65,6 +70,7 @@ async function handleGet(
   object.writeHttpMetadata(headers);
   headers.set("etag", object.httpEtag);
   headers.set("cache-control", "private, no-store, max-age=0, must-revalidate");
+
   if (!headers.has("content-type")) {
     headers.set("content-type", payload.contentType);
   }
@@ -78,11 +84,13 @@ async function handleGet(
 
 export async function handleIntakeR2(c: IntakeR2Request): Promise<Response> {
   const rawToken = c.req.param("token");
+
   if (!rawToken) {
     return c.text("Missing token", 400);
   }
 
   const token = decodeURIComponent(rawToken);
+
   const payload = await verifyIntakeSignedToken(
     c.env.BETTER_AUTH_SECRET,
     token
@@ -100,6 +108,7 @@ export async function handleIntakeR2(c: IntakeR2Request): Promise<Response> {
     if (payload.method !== "PUT") {
       return c.text("Method not allowed for this link", 405);
     }
+
     return handlePut(c, payload);
   }
 
@@ -107,6 +116,7 @@ export async function handleIntakeR2(c: IntakeR2Request): Promise<Response> {
     if (payload.method !== "GET") {
       return c.text("Method not allowed for this link", 405);
     }
+
     return handleGet(c, payload);
   }
 

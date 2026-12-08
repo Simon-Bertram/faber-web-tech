@@ -81,8 +81,7 @@ Export TypeScript directly; let the app's bundler compile it.
 }
 ```
 
-**Pros**: Zero build config, instant changes
-**Cons**: Can't cache builds, requires app bundler support
+**Pros**: Zero build config, instant changes **Cons**: Can't cache builds, requires app bundler support
 
 ### Compiled (Recommended for Libraries)
 
@@ -103,8 +102,7 @@ Package compiles itself with `tsc` or bundler.
 }
 ```
 
-**Pros**: Cacheable by Turborepo, works everywhere
-**Cons**: More configuration
+**Pros**: Cacheable by Turborepo, works everywhere **Cons**: More configuration
 
 ## Dependency Management
 
@@ -191,11 +189,11 @@ export * from './modal';
 ### Accessing Files Across Package Boundaries
 
 ```typescript
-// BAD: Reaching into another package
-import { Button } from "../../packages/ui/src/button";
-
 // GOOD: Install and import properly
 import { Button } from "@repo/ui/button";
+
+// BAD: Reaching into another package
+import { Button } from "../../packages/ui/src/button";
 ```
 
 ### Shared Code in Apps

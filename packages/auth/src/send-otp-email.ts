@@ -11,15 +11,19 @@ function otpSubject(type: OtpEmailType): string {
   if (type === "sign-in") {
     return "Your sign-in code";
   }
+
   if (type === "email-verification") {
     return "Verify your email";
   }
+
   if (type === "forget-password") {
     return "Reset your password";
   }
+
   if (type === "change-email") {
     return "Confirm your email change";
   }
+
   return "Your verification code";
 }
 
@@ -27,12 +31,15 @@ function otpPurpose(type: OtpEmailType): string {
   if (type === "sign-in") {
     return "sign in";
   }
+
   if (type === "forget-password") {
     return "reset your password";
   }
+
   if (type === "change-email") {
     return "confirm your email change";
   }
+
   return "verify your email";
 }
 
@@ -43,6 +50,7 @@ function otpBody(
   const purpose = otpPurpose(type);
   const text = `Your Faber Web Tech code to ${purpose} is ${otp}. It expires in 5 minutes. If you did not request this, you can ignore this email.`;
   const html = `<p>Your Faber Web Tech code to ${purpose} is <strong>${otp}</strong>.</p><p>It expires in 5 minutes. If you did not request this, you can ignore this email.</p>`;
+
   return { html, text };
 }
 

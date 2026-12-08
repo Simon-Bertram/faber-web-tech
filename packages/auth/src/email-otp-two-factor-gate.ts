@@ -19,9 +19,11 @@ export function createEmailOtpTwoFactorAfterHook(adminEmails: string) {
     }
 
     const data = ctx.context.newSession;
+
     if (!data?.user.twoFactorEnabled) {
       return;
     }
+
     if (!isAdminEmail(data.user.email, adminEmails)) {
       return;
     }
@@ -34,7 +36,9 @@ export function createEmailOtpTwoFactorAfterHook(adminEmails: string) {
       TWO_FACTOR_COOKIE_NAME,
       { maxAge: TWO_FACTOR_COOKIE_MAX_AGE_SECONDS }
     );
+
     const identifier = `2fa-${generateRandomString(20)}`;
+
     const expiresAt = new Date(
       Date.now() + TWO_FACTOR_COOKIE_MAX_AGE_SECONDS * 1000
     );
@@ -60,7 +64,9 @@ export function createEmailOtpTwoFactorAfterHook(adminEmails: string) {
       model: TWO_FACTOR_TABLE,
       where: [{ field: "userId", value: data.user.id }],
     });
+
     const twoFactorMethods: string[] = [];
+
     if (
       userTotpSecret &&
       (userTotpSecret as { verified?: boolean }).verified !== false

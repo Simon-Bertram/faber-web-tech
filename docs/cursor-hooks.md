@@ -1,6 +1,6 @@
 # Cursor agent hooks in this project
 
-You already know **format-on-save** (fix the file the moment it changes) and **CI typecheck** (prove the whole tree still compiles before merge). Cursor **hooks** are the same idea, wired to *agent* events instead of your editor save key or GitHub Actions.
+You already know **format-on-save** (fix the file the moment it changes) and **CI typecheck** (prove the whole tree still compiles before merge). Cursor **hooks** are the same idea, wired to _agent_ events instead of your editor save key or GitHub Actions.
 
 This guide teaches how Faber uses two hooks so agents leave code formatted and type-clean without burning context on endless fix loops.
 
@@ -17,14 +17,16 @@ Those two “somethings” are the hooks. Everything else in this doc is detail 
 
 ## Mental model (two stages)
 
-Hooks are small shell scripts Cursor runs on agent events. They read a JSON payload on **stdin** and must write a JSON object on **stdout**. Human diagnostics go to **stderr** so they never corrupt the protocol.
+Hooks are small commands Cursor runs on agent events. They read a JSON payload on **stdin**. Human diagnostics go to **stderr** so they never corrupt the protocol.
 
 This repo configures only two stages in [`.cursor/hooks.json`](../.cursor/hooks.json):
 
 | Stage | Event | Job | Speed / cost |
 | --- | --- | --- | --- |
-| Fast cleanup | `afterFileEdit` | Ultracite on the edited file | Cheap, per edit |
+| Fast cleanup | `afterFileEdit` | Official `ultracite fix --hook` on the edited file | Cheap, per edit |
 | Type gate | `stop` | Monorepo `tsc -b` once per completed turn | Heavier, once at the end |
+
+**Authoritative hook file:** [`.cursor/hooks.json`](../.cursor/hooks.json). Grok Build also reads this file, so we do **not** add a separate `.grok/hooks/ultracite.json` (that would double-run the after-edit fix). Cursor is the source of truth for both Cursor and Grok Build in this repo.
 
 ```mermaid
 sequenceDiagram
@@ -34,9 +36,9 @@ sequenceDiagram
   participant Stop as stop
   participant Tsc as tsc_b
   Agent->>AfterEdit: file edited
-  AfterEdit->>Ultracite: fix one file skip unused imports
+  AfterEdit->>Ultracite: fix --hook one file
   Ultracite-->>AfterEdit: done
-  AfterEdit-->>Agent: empty JSON observe only
+  AfterEdit-->>Agent: observe only
   Agent->>Stop: turn completed
   Stop->>Tsc: pnpm exec tsc -b
   alt types pass
@@ -52,34 +54,25 @@ Why split them? Formatting after every keystroke-scale edit is fine. Full-monore
 
 ## Layer 1 — after-edit Ultracite
 
-**Script:** [`.cursor/hooks/after-edit-ultracite.sh`](../.cursor/hooks/after-edit-ultracite.sh)
+**Command in hooks.json:** `pnpm exec ultracite fix --hook`
 
 ### What it does
 
-1. Reads `file_path` from the hook payload.
-2. Skips missing paths, generated trees (`node_modules`, `.astro`, `.wrangler`, `dist`, `.output`, `.turbo`, `drizzle`, `.cursor`), declaration files (`*.d.ts`), and non-lintable extensions.
-3. Runs Ultracite on lintable files only:
-   `pnpm exec ultracite fix --skip=correctness/noUnusedImports -- "$FILE_PATH"`
-4. Always prints `{}` and exits `0`.
+1. Reads the agent hook payload from **stdin** (Cursor sends `file_path`).
+2. Fixes **only** that file. Skips paths outside the project, missing files, and files none of the linters handle.
+3. On Oxlint + Oxfmt, `--hook` formats and applies safe fixes. Oxlint’s `--fix` does **not** remove unused imports, so mid-turn import wiring is safe without a Biome-style `--skip=correctness/noUnusedImports`.
 
-`afterFileEdit` is **observe-only** here: it never blocks or rewrites the agent’s tool call. If Ultracite fails, the script still exits cleanly (`|| true`) so a flaky formatter cannot strand the session.
-
-### Why skip unused imports
-
-Ultracite/Biome can delete imports that look unused. Mid-turn, the agent often adds an import *before* the code that uses it, or temporarily leaves a symbol unused while wiring a second file. Auto-removing those imports creates churn and false type errors.
-
-The skip preserves the same behavior the previous whole-repo hook used: format and auto-fix, but leave unused-import cleanup for a deliberate lint pass (`pnpm run check` / `pnpm run fix` without the skip).
+`afterFileEdit` is **observe-only** in Cursor: it does not feed remaining lint issues back into the agent’s next step. Remaining problems still show up when you run `pnpm run check`.
 
 ### Worked example (I do)
 
 Agent edits `apps/server/src/index.ts` and leaves inconsistent quotes / import order.
 
 - Payload includes `file_path: "apps/server/src/index.ts"`.
-- Extension matches; file exists; path is not under a skip directory.
-- Ultracite rewrites the file on disk.
-- Stdout is still exactly `{}`. Cursor continues.
+- Ultracite rewrites that file on disk via Oxfmt + Oxlint safe fixes.
+- Cursor continues.
 
-If the agent instead touched `packages/db/migrations/0001_foo.sql`, the script exits immediately with `{}` and never calls Ultracite—SQL is not in the lintable set.
+If the agent instead touched `packages/db/migrations/0001_foo.sql`, Ultracite skips it—SQL is not in the lintable set.
 
 ## Layer 2 — stop type gate
 
@@ -122,7 +115,6 @@ Cursor injects that as a follow-up. The agent gets another turn. If it still fai
 **Expect**
 
 - Edited TS/JS/Astro/JSON files may change again immediately after the agent writes them (Ultracite).
-- Unused imports may remain until you or the agent run a full fix without the skip.
 - A “done” agent turn may continue once or twice if `tsc -b` fails.
 - Pre-existing type errors anywhere in the referenced graph can trigger follow-ups even if the agent did not touch that package. Keep the tree green when you can.
 
@@ -130,7 +122,7 @@ Cursor injects that as a follow-up. The agent gets another turn. If it still fai
 
 | Command | When |
 | --- | --- |
-| `pnpm run check` | Full Ultracite/Biome check, including unused imports |
+| `pnpm run check` | Full Ultracite (Oxlint + Oxfmt) check |
 | `pnpm run check-types` | Turbo package scripts (`astro check` for web, package `tsc`, etc.) |
 | `pnpm exec tsc -b --pretty false` | Same gate the stop hook uses |
 
@@ -139,10 +131,10 @@ Hooks reduce agent mess. They do not replace review or CI.
 ## Debug and smoke tests
 
 1. Cursor **Command Palette → Output → Hooks** — see script runs, stdout JSON, stderr logs.
-2. Smoke after-edit (should print `{}`):
+2. Smoke after-edit (missing file → no-op / skip):
 
 ```bash
-printf '%s' '{"file_path":"/tmp/does-not-exist.ts"}' | .cursor/hooks/after-edit-ultracite.sh
+printf '%s' '{"file_path":"/tmp/does-not-exist.ts"}' | pnpm exec ultracite fix --hook
 ```
 
 3. Smoke stop skip (aborted → `{}`):
@@ -157,37 +149,37 @@ printf '%s' '{"status":"aborted","loop_count":0}' | .cursor/hooks/stop-typecheck
 printf '%s' '{"status":"completed","loop_count":0}' | .cursor/hooks/stop-typecheck.sh
 ```
 
-Scripts must stay executable (`chmod +x .cursor/hooks/*.sh`). They parse/emit JSON with `node` (no `jq` required).
+The stop script must stay executable (`chmod +x .cursor/hooks/stop-typecheck.sh`). It parses/emits JSON with `node` (no `jq` required).
 
 ## Changing the hooks safely
 
-- Edit [`.cursor/hooks.json`](../.cursor/hooks.json) for timeouts / `loop_limit`; edit scripts for behavior.
-- Keep **stdout** pure JSON. Send diagnostics with `>&2`.
-- Keep after-edit **fail-open** (`|| true`, always `{}`) unless you intentionally want a blocking edit hook.
+- Edit [`.cursor/hooks.json`](../.cursor/hooks.json) for timeouts / `loop_limit` / the after-edit command; edit `stop-typecheck.sh` for type-gate behavior.
+- Keep stop-hook **stdout** pure JSON. Send diagnostics with `>&2`.
+- Prefer the official `ultracite fix --hook` for after-edit; do not add a second after-edit fixer beside it.
+- Do not add `.grok/hooks/ultracite.json` while `.cursor/hooks.json` already runs Ultracite—Grok would fix twice.
 - Do not restore root `tsc --noEmit` as the stop command without changing `tsconfig.json`—it would falsely pass.
-- Preserve `--skip=correctness/noUnusedImports` on after-edit unless you accept mid-turn import deletion.
 
 ## Failure modes
 
 | Symptom | Likely cause |
 | --- | --- |
-| Hook never appears in Output → Hooks | Path wrong in `hooks.json`, script not executable, or Cursor needs a reload after config change |
-| Imports vanish while the agent is still mid-feature | `--skip=correctness/noUnusedImports` removed from after-edit |
+| Hook never appears in Output → Hooks | Path wrong in `hooks.json`, or Cursor needs a reload after config change |
 | Agent loops fixing types then stops with errors left | Hit `loop_limit` / `loop_count >= 3`; fix remaining errors manually or with `pnpm exec tsc -b` |
-| Hook “works” but Cursor ignores the result | Non-JSON junk on stdout (logs not redirected to stderr) |
+| Stop hook “works” but Cursor ignores the result | Non-JSON junk on stdout (logs not redirected to stderr) |
 | Stop always reports success despite obvious TS bugs | Someone swapped `tsc -b` for root `tsc --noEmit` on the solution `tsconfig` |
 | Follow-ups about packages the agent did not touch | Dirty monorepo; `tsc -b` checks the full reference graph |
+| After-edit runs twice under Grok Build | A separate Grok Ultracite hook was added alongside `.cursor/hooks.json` |
 
 ## Check yourself
 
 Answer before peeking. One sentence each is enough.
 
-1. An agent edit leaves bad formatting in a `.ts` file *and* a type error in another package. Which hook addresses which problem, and when does each run?
+1. An agent edit leaves bad formatting in a `.ts` file _and_ a type error in another package. Which hook addresses which problem, and when does each run?
 2. Why does this project’s stop hook call `tsc -b` instead of `tsc --noEmit` at the repo root?
-3. You remove `--skip=correctness/noUnusedImports` from the after-edit script. What new failure mode should you expect during a multi-step agent turn?
+3. Why does this repo skip a dedicated Grok Build Ultracite hook file?
 
 ### Answers
 
-1. **Formatting:** `afterFileEdit` / Ultracite, immediately after the file edit. **Types:** `stop` / `tsc -b`, when the turn completes (and only while under the loop limit).
+1. **Formatting:** `afterFileEdit` / `ultracite fix --hook`, immediately after the file edit. **Types:** `stop` / `tsc -b`, when the turn completes (and only while under the loop limit).
 2. Root `tsconfig.json` is a solution (`files: []` + project references). `tsc --noEmit` there checks nothing useful; `tsc -b` walks the referenced packages.
-3. Ultracite may delete imports that look unused while the agent is still wiring code, causing churn and cascading type errors mid-turn.
+3. Grok Build already reads `.cursor/hooks.json`; a second `.grok/hooks/ultracite.json` would double-run the after-edit fix.

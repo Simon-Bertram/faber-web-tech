@@ -17,15 +17,18 @@ const { requireTwoFactor = true } = Astro.props;
   import { orpc } from "../lib/orpc";
 
   async function ensureAdmin() {
-    const gate = document.getElementById("admin-gate");
+    const gate = document.querySelector("#admin-gate");
     const requireTwoFactor = gate?.dataset.requireTwoFactor !== "false";
 
     try {
       const profile = await orpc.me.getProfile();
+
       if (profile.user.role !== "admin") {
         window.location.replace("/dashboard");
+
         return;
       }
+
       if (requireTwoFactor && !profile.user.twoFactorEnabled) {
         window.location.replace("/admin/security/2fa");
       }

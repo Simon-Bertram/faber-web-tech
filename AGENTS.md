@@ -25,7 +25,7 @@ Portal operator flows: [docs/client-portal.md](docs/client-portal.md).
 ## Directory & Package Map
 
 | Directory / Package | Role | Key paths |
-| :--- | :--- | :--- |
+| :-- | :-- | :-- |
 | `apps/web` | Astro UI + Preact islands | `src/pages`, `src/components`, `src/layouts`, `src/styles`, `src/middleware.ts`, `src/lib/orpc.ts`, `src/lib/auth-client.ts` |
 | `apps/server` | Hono Worker API | `src/index.ts` |
 | `packages/api` | oRPC procedures & schemas | `src/routers/`, `src/context.ts` |
@@ -40,7 +40,7 @@ Portal operator flows: [docs/client-portal.md](docs/client-portal.md).
 Activate the matching skill or follow the glob rule before specialized work:
 
 | Area | Load |
-| :--- | :--- |
+| :-- | :-- |
 | Astro / marketing UI | Rules `10-astro`, `20-tailwind`, `30-wcag` |
 | Preact islands / portal UI (`.tsx`) | Rule `21-preact` — no `react` / `react-dom` |
 | Auth | Skills `better-auth-best-practices`, `better-auth-security-best-practices`, `email-and-password-best-practices` |
@@ -94,7 +94,7 @@ Activate the matching skill or follow the glob rule before specialized work:
 
 - Format: `pnpm dlx ultracite fix` · check: `pnpm dlx ultracite check`
 - Types: `pnpm run check-types` (also gated on agent stop — [docs/cursor-hooks.md](docs/cursor-hooks.md))
-- Prefer short **why**-comments at non-obvious spots; Ultracite/Biome cover the rest — see the `ultracite` skill for standards Biome cannot enforce
+- Prefer short **why**-comments at non-obvious spots; Ultracite (Oxlint + Oxfmt) cover the rest — see the `ultracite` skill for standards the engine cannot enforce
 - Package manager: `pnpm` / `pnpm dlx` only — catalog bumps in [docs/dependencies.md](docs/dependencies.md)
 
 <!-- BEGIN:turborepo-agent-rules -->

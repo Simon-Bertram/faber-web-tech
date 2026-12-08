@@ -140,7 +140,7 @@
 </style>
 
 <script>
-  import gsap from "gsap";
+  import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
 
   gsap.registerPlugin(ScrollTrigger);
@@ -148,13 +148,15 @@
   const degreesPerSecond = 36; // 180° semi-circle / 5s max
   const finalDelay = 3;
   const finalLoss = 32;
-  const steps: Array<{ seconds: number; loss: number }> = [
+
+  const steps: { seconds: number; loss: number }[] = [
     { loss: 9, seconds: 1 },
     { loss: 15, seconds: 2 },
     { loss: 32, seconds: 3 },
   ];
 
   const root = document.querySelector<HTMLElement>("[data-speedometer]");
+
   if (root) {
     const delayText = root.querySelector(".delay-text");
     const lossText = root.querySelector(".loss-text");
@@ -166,9 +168,11 @@
       if (delayText) {
         delayText.textContent = `${finalDelay.toFixed(1)}s`;
       }
+
       if (lossText) {
         lossText.textContent = String(finalLoss);
       }
+
       gsap.set(needle, {
         rotation: finalDelay * degreesPerSecond,
         svgOrigin: "100 100",

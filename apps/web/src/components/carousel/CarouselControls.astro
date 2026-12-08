@@ -16,9 +16,7 @@ const tabLabels: Record<string, string> = {
 ---
 
 <!-- Carousel Controls Bar (Arrows, Tabs, and Pause/Play) -->
-<div
-  class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-(--border-subtle) pt-6"
->
+<div class="mt-8 flex flex-col items-center justify-between gap-4 border-t border-(--border-subtle) pt-6 sm:flex-row">
   <!-- Tablist Indicators for Service Tiers -->
   <div
     aria-label="Carousel slide selection"
@@ -26,32 +24,32 @@ const tabLabels: Record<string, string> = {
     role="tablist"
   >
     {slides.map((slide, index) => (
-        <button
-          type="button"
-          role="tab"
-          id={`carousel-tab-${index}`}
-          class={`carousel-tab inline-flex items-center gap-2 rounded px-3 py-1.5 text-xs font-mono transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) ${
-            index === 0
-              ? "border border-(--primary) bg-(--primary-container) text-(--primary) font-bold shadow-sm"
-              : "border border-(--border-subtle) bg-(--bg-surface) text-(--text-muted) hover:text-(--text-primary) hover:border-(--border-hover)"
-          }`}
-          aria-selected={index === 0 ? "true" : "false"}
-          aria-controls={`slide-${index + 1}`}
-          data-target-index={index}
-        >
-          <span class="h-1.5 w-1.5 rounded-full bg-current" />
-          <span>
-            {index + 1}. {tabLabels[slide.id]}
-          </span>
-        </button>
-      ))}
+      <button
+        type="button"
+        role="tab"
+        id={`carousel-tab-${index}`}
+        class={`carousel-tab inline-flex items-center gap-2 rounded px-3 py-1.5 font-mono text-xs transition-all focus-visible:ring-2 focus-visible:ring-(--primary) focus-visible:outline-none ${
+          index === 0
+            ? "border border-(--primary) bg-(--primary-container) font-bold text-(--primary) shadow-sm"
+            : "border border-(--border-subtle) bg-(--bg-surface) text-(--text-muted) hover:border-(--border-hover) hover:text-(--text-primary)"
+        }`}
+        aria-selected={index === 0 ? "true" : "false"}
+        aria-controls={`slide-${index + 1}`}
+        data-target-index={index}
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-current" />
+        <span>
+          {index + 1}. {tabLabels[slide.id]}
+        </span>
+      </button>
+    ))}
   </div>
 
   <!-- Arrow Buttons & Pause/Play Control -->
   <div class="flex items-center gap-2">
     <button
       aria-label="Pause automatic slide rotation"
-      class="inline-flex h-10 w-10 items-center justify-center rounded border border-(--border-subtle) bg-(--bg-surface) text-(--text-secondary) transition-colors hover:border-(--border-hover) hover:text-(--text-primary) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)"
+      class="inline-flex h-10 w-10 items-center justify-center rounded border border-(--border-subtle) bg-(--bg-surface) text-(--text-secondary) transition-colors hover:border-(--border-hover) hover:text-(--text-primary) focus-visible:ring-2 focus-visible:ring-(--primary) focus-visible:outline-none"
       id="carousel-pause-play"
       title="Pause automatic slide rotation"
       type="button"
@@ -88,7 +86,7 @@ const tabLabels: Record<string, string> = {
 
     <button
       aria-label="Previous slide"
-      class="inline-flex h-10 w-10 items-center justify-center rounded border border-(--border-subtle) bg-(--bg-surface) text-(--text-secondary) transition-colors hover:border-(--border-hover) hover:text-(--text-primary) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)"
+      class="inline-flex h-10 w-10 items-center justify-center rounded border border-(--border-subtle) bg-(--bg-surface) text-(--text-secondary) transition-colors hover:border-(--border-hover) hover:text-(--text-primary) focus-visible:ring-2 focus-visible:ring-(--primary) focus-visible:outline-none"
       id="carousel-prev"
       type="button"
     >
@@ -110,7 +108,7 @@ const tabLabels: Record<string, string> = {
 
     <button
       aria-label="Next slide"
-      class="inline-flex h-10 w-10 items-center justify-center rounded border border-(--border-subtle) bg-(--bg-surface) text-(--text-secondary) transition-colors hover:border-(--border-hover) hover:text-(--text-primary) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)"
+      class="inline-flex h-10 w-10 items-center justify-center rounded border border-(--border-subtle) bg-(--bg-surface) text-(--text-secondary) transition-colors hover:border-(--border-hover) hover:text-(--text-primary) focus-visible:ring-2 focus-visible:ring-(--primary) focus-visible:outline-none"
       id="carousel-next"
       type="button"
     >

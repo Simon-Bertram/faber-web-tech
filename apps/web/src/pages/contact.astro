@@ -9,34 +9,24 @@ const cta = getCtaOfferPackage(ctaVariant);
 ---
 
 <Layout description={cta.lede} title="Contact | Faber Web Tech">
-  <section
-    class="relative overflow-hidden border-(--border-subtle) border-b py-16 md:py-24"
-  >
+  <section class="relative overflow-hidden border-b border-(--border-subtle) py-16 md:py-24">
     <div
       aria-hidden="true"
-      class="-translate-x-1/2 pointer-events-none absolute top-0 left-1/2 -z-10 h-87.5 w-150 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,92,0,0.12),transparent_70%)] blur-3xl"
+      class="pointer-events-none absolute top-0 left-1/2 -z-10 h-87.5 w-150 -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,92,0,0.12),transparent_70%)] blur-3xl"
     ></div>
 
-    <div
-      class="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:gap-16 lg:px-8"
-    >
+    <div class="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:gap-16 lg:px-8">
       <div>
-        <span
-          class="mb-4 inline-block rounded-full border border-(--primary)/30 bg-(--primary-container) px-3.5 py-1 font-mono font-semibold text-(--primary) text-xs uppercase tracking-widest"
-        >
+        <span class="mb-4 inline-block rounded-full border border-(--primary)/30 bg-(--primary-container) px-3.5 py-1 font-mono text-xs font-semibold tracking-widest text-(--primary) uppercase">
           {cta.eyebrow}
         </span>
-        <h1
-          class="mb-4 font-extrabold text-3xl text-(--text-primary) leading-tight tracking-tight sm:text-4xl lg:text-5xl"
-        >
+        <h1 class="mb-4 text-3xl leading-tight font-extrabold tracking-tight text-(--text-primary) sm:text-4xl lg:text-5xl">
           {cta.heading}
         </h1>
-        <p
-          class="mb-8 max-w-xl text-(--text-secondary) text-lg leading-relaxed"
-        >
+        <p class="mb-8 max-w-xl text-lg leading-relaxed text-(--text-secondary)">
           {cta.lede}
         </p>
-        <ul class="space-y-3 font-mono text-(--text-muted) text-sm">
+        <ul class="space-y-3 font-mono text-sm text-(--text-muted)">
           <li>Direct access to the engineer doing the work</li>
           <li>Clear milestones before any build starts</li>
           <li>You own the code, repos, and hosting accounts</li>

@@ -2,37 +2,49 @@ export function contentTypeForFile(file: File): string {
   if (file.type) {
     return file.type;
   }
+
   const name = file.name.toLowerCase();
+
   if (name.endsWith(".png")) {
     return "image/png";
   }
+
   if (name.endsWith(".jpg") || name.endsWith(".jpeg")) {
     return "image/jpeg";
   }
+
   if (name.endsWith(".gif")) {
     return "image/gif";
   }
+
   if (name.endsWith(".webp")) {
     return "image/webp";
   }
+
   if (name.endsWith(".svg")) {
     return "image/svg+xml";
   }
+
   if (name.endsWith(".pdf")) {
     return "application/pdf";
   }
+
   if (name.endsWith(".zip")) {
     return "application/zip";
   }
+
   if (name.endsWith(".doc")) {
     return "application/msword";
   }
+
   if (name.endsWith(".docx")) {
     return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
   }
+
   if (name.endsWith(".txt")) {
     return "text/plain";
   }
+
   return file.type || "application/octet-stream";
 }
 
@@ -49,43 +61,67 @@ export function formatBytes(size: number): string {
   if (size < 1024) {
     return `${size} B`;
   }
+
   if (size < 1024 * 1024) {
     return `${(size / 1024).toFixed(1)} KB`;
   }
+
   return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 export function statusLabel(status: string): string {
   switch (status) {
-    case "missing":
+    case "missing": {
       return "Missing";
-    case "submitted":
+    }
+
+    case "submitted": {
       return "Submitted";
-    case "needs_help":
+    }
+
+    case "needs_help": {
       return "Needs help";
-    case "needs_revision":
+    }
+
+    case "needs_revision": {
       return "Needs revision";
-    case "accepted":
+    }
+
+    case "accepted": {
       return "Accepted";
-    default:
+    }
+
+    default: {
       return status.replaceAll("_", " ");
+    }
   }
 }
 
 export function statusIcon(status: string): string {
   switch (status) {
-    case "missing":
+    case "missing": {
       return "○";
-    case "submitted":
+    }
+
+    case "submitted": {
       return "◎";
-    case "needs_help":
+    }
+
+    case "needs_help": {
       return "?";
-    case "needs_revision":
+    }
+
+    case "needs_revision": {
       return "!";
-    case "accepted":
+    }
+
+    case "accepted": {
       return "✓";
-    default:
+    }
+
+    default: {
       return "•";
+    }
   }
 }
 

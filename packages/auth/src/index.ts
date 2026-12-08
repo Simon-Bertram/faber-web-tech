@@ -1,4 +1,3 @@
-import { waitUntil } from "cloudflare:workers";
 import { createDb } from "@faber-web/db";
 // Drizzle adapter expects the full table map object.
 // biome-ignore lint/performance/noNamespaceImport: schema namespace required by drizzleAdapter
@@ -14,6 +13,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { captcha, emailOTP } from "better-auth/plugins";
 import { twoFactor } from "better-auth/plugins/two-factor";
+import { waitUntil } from "cloudflare:workers";
 
 import { createEmailOtpTwoFactorAfterHook } from "./email-otp-two-factor-gate";
 import { sendOtpEmail } from "./send-otp-email";

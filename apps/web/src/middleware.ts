@@ -7,20 +7,21 @@ import {
   CTA_COOKIE_NAME,
   CTA_EXCLUDE_COOKIE,
   CTA_EXPERIMENT_ID,
-  type CtaVariant,
   getCtaCookieOptions,
   isCtaExcluded,
   parseCtaVariant,
   pickCtaVariant,
 } from "./lib/cta-experiment";
+import type { CtaVariant } from "./lib/cta-experiment";
 import { fetchPortalSession } from "./lib/portal-session";
 
 const CRAWLER_USER_AGENT =
-  /Googlebot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Applebot|Amazonbot|GPTBot|ChatGPT-User|ClaudeBot|anthropic-ai|Bytespider|CCBot|PerplexityBot|Diffbot/i;
+  /Googlebot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Applebot|Amazonbot|GPTBot|ChatGPT-User|ClaudeBot|anthropic-ai|Bytespider|CCBot|PerplexityBot|Diffbot/iu;
 
 function createOptionalAxiomDrain() {
   const apiKey = env.AXIOM_API_KEY;
   const dataset = env.AXIOM_DATASET;
+
   if (!(apiKey && dataset)) {
     return;
   }
@@ -36,11 +37,13 @@ initLogger({
 
 function isVerifiedBot(request: Request): boolean {
   const { cf } = request;
+
   if (!(cf && typeof cf === "object" && "botManagement" in cf)) {
     return false;
   }
 
   const { botManagement } = cf;
+
   if (!(botManagement && typeof botManagement === "object")) {
     return false;
   }
@@ -54,6 +57,7 @@ function isCrawlerRequest(request: Request): boolean {
   }
 
   const userAgent = request.headers.get("user-agent") ?? "";
+
   return CRAWLER_USER_AGENT.test(userAgent);
 }
 
@@ -63,6 +67,7 @@ function shouldEmitPageLog(
   log: ReturnType<typeof createRequestLogger>
 ): boolean {
   const { action } = log.getContext();
+
   if (action === "contact.submit" || action === "experiment.expose") {
     return true;
   }
@@ -77,6 +82,7 @@ function shouldEmitPageLog(
 function isPrefetchRequest(request: Request): boolean {
   const purpose = request.headers.get("purpose") ?? "";
   const secPurpose = request.headers.get("sec-purpose") ?? "";
+
   return (
     purpose.toLowerCase() === "prefetch" ||
     secPurpose.toLowerCase().includes("prefetch")
@@ -113,6 +119,7 @@ function shouldSkipCtaAssignment(pathname: string, request: Request): boolean {
 function withPrivateCache(response: Response): Response {
   const headers = new Headers(response.headers);
   headers.set("Cache-Control", "private");
+
   return new Response(response.body, {
     headers,
     status: response.status,
@@ -123,6 +130,7 @@ function withPrivateCache(response: Response): Response {
 const loggingMiddleware = defineMiddleware(
   async ({ request, locals }, next) => {
     const url = new URL(request.url);
+
     const log = createRequestLogger({
       method: request.method,
       path: url.pathname,
@@ -133,9 +141,11 @@ const loggingMiddleware = defineMiddleware(
 
     try {
       const response = await next();
+
       if (shouldEmitPageLog(request, response, log)) {
         log.emit();
       }
+
       return response;
     } catch (error) {
       log.error(error instanceof Error ? error : new Error(String(error)));
@@ -153,6 +163,7 @@ const ctaExperimentMiddleware = defineMiddleware(
 
     if (excluded || shouldSkipCtaAssignment(url.pathname, request)) {
       locals.ctaVariant = "control";
+
       return next();
     }
 
@@ -184,6 +195,7 @@ const ctaExperimentMiddleware = defineMiddleware(
     }
 
     const response = await next();
+
     return withPrivateCache(response);
   }
 );
@@ -194,6 +206,7 @@ const portalAuthMiddleware = defineMiddleware(
     const isTwoFactorPage = pathname === "/two-factor";
     const isAdminMfaSetup = pathname === "/admin/security/2fa";
     const isAdminArea = pathname.startsWith("/admin");
+
     const isPortal =
       pathname.startsWith("/dashboard") || isAdminArea || isTwoFactorPage;
 
@@ -202,6 +215,7 @@ const portalAuthMiddleware = defineMiddleware(
     }
 
     const session = await fetchPortalSession(request);
+
     if (!session?.user) {
       return redirect("/login");
     }
@@ -212,6 +226,7 @@ const portalAuthMiddleware = defineMiddleware(
       if (session.user.role !== "admin") {
         return redirect("/dashboard");
       }
+
       if (!(session.user.twoFactorEnabled || isAdminMfaSetup)) {
         return redirect("/admin/security/2fa");
       }

@@ -12,12 +12,14 @@ const { submitLabel = "Send project brief" } = Astro.props;
 const result = Astro.getActionResult(actions.contact);
 const inputErrors = isInputError(result?.error) ? result.error.fields : {};
 const hasSubmitted = result?.data?.submitted === true;
+
 const formError =
   result?.error && !isInputError(result.error)
     ? result.error.message
     : undefined;
 
 const interest = Astro.url.searchParams.get("interest");
+
 const interestPrefill =
   interest === "ai-automation"
     ? "I’d like help building the AI first-step plan from the Business Booster."
@@ -28,11 +30,14 @@ const interestPrefill =
 const values: Partial<
   Record<"email" | "message" | "name" | "website", string>
 > = {};
+
 if (result?.error && Astro.request.method === "POST") {
   try {
     const formData = await Astro.request.formData();
+
     for (const name of ["email", "message", "name", "website"] as const) {
       const value = formData.get(name);
+
       if (typeof value === "string") {
         values[name] = value;
       }
@@ -46,170 +51,168 @@ if (result?.error && Astro.request.method === "POST") {
 
 const fieldClass =
   "min-h-11 w-full rounded border border-(--border-subtle) bg-(--bg-canvas) px-4 py-2.5 text-(--text-primary) placeholder:text-(--text-muted) transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)";
+
 const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
 const errorClass = "mt-1.5 text-rose-600 text-sm dark:text-rose-400";
 ---
 
 {hasSubmitted ? (
-    <div
-      class="rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-8 shadow-(--card-shadow)"
-      role="status"
-    >
-      <p class="mb-2 font-mono font-semibold text-(--primary) text-xs uppercase tracking-widest">
-        Message sent
-      </p>
-      <h2 class="mb-3 font-extrabold text-(--text-primary) text-2xl tracking-tight">
-        Thanks — I’ve got your message.
-      </h2>
-      <p class="text-(--text-secondary) leading-relaxed">
-        I’ll reply personally from contact@faberwebtech.com within 1 working
-        day.
-      </p>
-    </div>
-  ) : (
-    <form
-      action={actions.contact}
-      class="relative space-y-6 rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-6 shadow-(--card-shadow) sm:p-8"
-      method="POST"
-    >
-      <div class="grid gap-6 sm:grid-cols-2">
-        <div>
-          <label class={labelClass} for="contact-name">
-            Name <span class="text-(--primary)">*</span>
-          </label>
-          <input
-            aria-describedby={
-              inputErrors.name ? "contact-name-error" : undefined
-            }
-            aria-invalid={Boolean(inputErrors.name)}
-            autocomplete="name"
-            class={fieldClass}
-            id="contact-name"
-            name="name"
-            required
-            type="text"
-            value={values.name ?? ""}
-          />
-          {inputErrors.name && (
-            <p class={errorClass} id="contact-name-error">
-              {inputErrors.name.join(" ")}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label class={labelClass} for="contact-email">
-            Email <span class="text-(--primary)">*</span>
-          </label>
-          <input
-            aria-describedby={
-              inputErrors.email ? "contact-email-error" : undefined
-            }
-            aria-invalid={Boolean(inputErrors.email)}
-            autocomplete="email"
-            class={fieldClass}
-            id="contact-email"
-            name="email"
-            required
-            type="email"
-            value={values.email ?? ""}
-          />
-          {inputErrors.email && (
-            <p class={errorClass} id="contact-email-error">
-              {inputErrors.email.join(" ")}
-            </p>
-          )}
-        </div>
-      </div>
-
+  <div
+    class="rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-8 shadow-(--card-shadow)"
+    role="status"
+  >
+    <p class="mb-2 font-mono text-xs font-semibold tracking-widest text-(--primary) uppercase">
+      Message sent
+    </p>
+    <h2 class="mb-3 text-2xl font-extrabold tracking-tight text-(--text-primary)">
+      Thanks — I’ve got your message.
+    </h2>
+    <p class="leading-relaxed text-(--text-secondary)">
+      I’ll reply personally from contact@faberwebtech.com within 1 working day.
+    </p>
+  </div>
+) : (
+  <form
+    action={actions.contact}
+    class="relative space-y-6 rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-6 shadow-(--card-shadow) sm:p-8"
+    method="POST"
+  >
+    <div class="grid gap-6 sm:grid-cols-2">
       <div>
-        <label class={labelClass} for="contact-website">
-          Website URL{" "}
-          <span class="font-normal text-(--text-muted)">(optional)</span>
+        <label class={labelClass} for="contact-name">
+          Name <span class="text-(--primary)">*</span>
         </label>
         <input
-          aria-describedby={
-            inputErrors.website ? "contact-website-error" : undefined
-          }
-          aria-invalid={Boolean(inputErrors.website)}
-          autocomplete="url"
+          aria-describedby={inputErrors.name ? "contact-name-error" : undefined}
+          aria-invalid={Boolean(inputErrors.name)}
+          autocomplete="name"
           class={fieldClass}
-          id="contact-website"
-          inputmode="url"
-          name="website"
-          placeholder="https://yoursite.com"
+          id="contact-name"
+          name="name"
+          required
           type="text"
-          value={values.website ?? ""}
+          value={values.name ?? ""}
         />
-        {inputErrors.website && (
-          <p class={errorClass} id="contact-website-error">
-            {inputErrors.website.join(" ")}
+        {inputErrors.name && (
+          <p class={errorClass} id="contact-name-error">
+            {inputErrors.name.join(" ")}
           </p>
         )}
       </div>
 
       <div>
-        <label class={labelClass} for="contact-message">
-          What you need help with <span class="text-(--primary)">*</span>
+        <label class={labelClass} for="contact-email">
+          Email <span class="text-(--primary)">*</span>
         </label>
-        <textarea
+        <input
           aria-describedby={
-            inputErrors.message ? "contact-message-error" : undefined
+            inputErrors.email ? "contact-email-error" : undefined
           }
-          aria-invalid={Boolean(inputErrors.message)}
-          class={`${fieldClass} min-h-32 resize-y`}
-          id="contact-message"
-          maxlength="5000"
-          minlength="10"
-          name="message"
-          placeholder="A short note is fine — your site URL above, a launch goal, or whatever’s stuck."
+          aria-invalid={Boolean(inputErrors.email)}
+          autocomplete="email"
+          class={fieldClass}
+          id="contact-email"
+          name="email"
           required
-        >{values.message ?? ""}</textarea>
-        {inputErrors.message && (
-          <p class={errorClass} id="contact-message-error">
-            {inputErrors.message.join(" ")}
+          type="email"
+          value={values.email ?? ""}
+        />
+        {inputErrors.email && (
+          <p class={errorClass} id="contact-email-error">
+            {inputErrors.email.join(" ")}
           </p>
         )}
       </div>
+    </div>
 
-      {/* Hidden honeypot: real users never see/tab here; bots that fill it are dropped server-side. */}
-      <div
-        aria-hidden="true"
-        class="absolute left-[-9999px] h-0 w-0 overflow-hidden"
-      >
-        <label for="contact-company-website">Company website</label>
-        <input
-          autocomplete="off"
-          id="contact-company-website"
-          name="company_website"
-          tabindex="-1"
-          type="text"
-        />
-      </div>
-
-      {formError && (
-        <p class={errorClass} role="alert">
-          {formError}
+    <div>
+      <label class={labelClass} for="contact-website">
+        Website URL{" "}
+        <span class="font-normal text-(--text-muted)">(optional)</span>
+      </label>
+      <input
+        aria-describedby={
+          inputErrors.website ? "contact-website-error" : undefined
+        }
+        aria-invalid={Boolean(inputErrors.website)}
+        autocomplete="url"
+        class={fieldClass}
+        id="contact-website"
+        inputmode="url"
+        name="website"
+        placeholder="https://yoursite.com"
+        type="text"
+        value={values.website ?? ""}
+      />
+      {inputErrors.website && (
+        <p class={errorClass} id="contact-website-error">
+          {inputErrors.website.join(" ")}
         </p>
       )}
+    </div>
 
-      {/* Cloudflare Turnstile — sitekey is public; action must match siteverify. */}
-      <div
-        class="cf-turnstile"
-        data-action="contact"
-        data-sitekey={PUBLIC_TURNSTILE_SITEKEY}
-      />
-
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-        <button
-          class="inline-flex h-12 w-full shrink-0 items-center justify-center rounded bg-(--primary) px-8 font-semibold text-sm text-white uppercase tracking-wider shadow-lg transition-all hover:bg-(--primary-hover) hover:shadow-[0_4px_20px_var(--primary-glow)] focus-visible:outline-none focus-visible:ring-(--primary) focus-visible:ring-2 active:scale-[0.98] sm:w-auto"
-          type="submit"
-        >
-          {submitLabel}
-        </button>
-        <p class="text-(--text-muted) text-sm leading-snug sm:max-w-56">
-          I reply personally within 1 working day
+    <div>
+      <label class={labelClass} for="contact-message">
+        What you need help with <span class="text-(--primary)">*</span>
+      </label>
+      <textarea
+        aria-describedby={
+          inputErrors.message ? "contact-message-error" : undefined
+        }
+        aria-invalid={Boolean(inputErrors.message)}
+        class={`${fieldClass} min-h-32 resize-y`}
+        id="contact-message"
+        maxlength="5000"
+        minlength="10"
+        name="message"
+        placeholder="A short note is fine — your site URL above, a launch goal, or whatever’s stuck."
+        required
+      >{values.message ?? ""}</textarea>
+      {inputErrors.message && (
+        <p class={errorClass} id="contact-message-error">
+          {inputErrors.message.join(" ")}
         </p>
-      </div>
-    </form>
-  )}
+      )}
+    </div>
+
+    {/* Hidden honeypot: real users never see/tab here; bots that fill it are dropped server-side. */}
+    <div
+      aria-hidden="true"
+      class="absolute left-[-9999px] h-0 w-0 overflow-hidden"
+    >
+      <label for="contact-company-website">Company website</label>
+      <input
+        autocomplete="off"
+        id="contact-company-website"
+        name="company_website"
+        tabindex="-1"
+        type="text"
+      />
+    </div>
+
+    {formError && (
+      <p class={errorClass} role="alert">
+        {formError}
+      </p>
+    )}
+
+    {/* Cloudflare Turnstile — sitekey is public; action must match siteverify. */}
+    <div
+      class="cf-turnstile"
+      data-action="contact"
+      data-sitekey={PUBLIC_TURNSTILE_SITEKEY}
+    />
+
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+      <button
+        class="inline-flex h-12 w-full shrink-0 items-center justify-center rounded bg-(--primary) px-8 text-sm font-semibold tracking-wider text-white uppercase shadow-lg transition-all hover:bg-(--primary-hover) hover:shadow-[0_4px_20px_var(--primary-glow)] focus-visible:ring-2 focus-visible:ring-(--primary) focus-visible:outline-none active:scale-[0.98] sm:w-auto"
+        type="submit"
+      >
+        {submitLabel}
+      </button>
+      <p class="text-sm leading-snug text-(--text-muted) sm:max-w-56">
+        I reply personally within 1 working day
+      </p>
+    </div>
+  </form>
+)}

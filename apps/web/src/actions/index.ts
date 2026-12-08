@@ -1,6 +1,7 @@
+import { z } from "astro/zod";
 import { ActionError, defineAction } from "astro:actions";
 import { env } from "cloudflare:workers";
-import { z } from "astro/zod";
+
 import {
   buildContactLeadEmail,
   CONTACT_FROM_NAME,
@@ -18,7 +19,7 @@ const SEND_FAILED_MESSAGE = "Unable to send your message. Please try again.";
 const TURNSTILE_DENIED_MESSAGE = "Bot verification failed. Please try again.";
 const CONTACT_TURNSTILE_ACTION = "contact";
 const WEBSITE_URL_ERROR = "Please enter a valid website URL.";
-const HAS_URL_PROTOCOL = /^https?:\/\//i;
+const HAS_URL_PROTOCOL = /^https?:\/\//iu;
 
 function getEmailBinding(): SendEmail | undefined {
   return env.EMAIL;
@@ -33,12 +34,15 @@ function formText<Schema extends z.ZodType>(schema: Schema) {
 
 function normalizeWebsite(value: string): string {
   const trimmed = value.trim();
+
   if (trimmed === "") {
     return "";
   }
+
   if (HAS_URL_PROTOCOL.test(trimmed)) {
     return trimmed;
   }
+
   return `https://${trimmed}`;
 }
 
@@ -48,6 +52,7 @@ function getEmailErrorCode(error: unknown): string | undefined {
   }
 
   const { code } = error;
+
   return typeof code === "string" ? code : undefined;
 }
 
@@ -56,10 +61,12 @@ export const server = {
     accept: "form",
     handler: async (input, context) => {
       const { log } = context.locals;
+
       // Cookie is source of truth for experiment attribution — ignore client fields / ?src=.
       const ctaVariant = parseCtaVariant(
         context.cookies.get(CTA_COOKIE_NAME)?.value
       );
+
       const experimentFields = ctaVariant
         ? {
             experiment: CTA_EXPERIMENT_ID,
@@ -74,6 +81,7 @@ export const server = {
           outcome: "honeypot",
           ...experimentFields,
         });
+
         return { submitted: true as const };
       }
 
@@ -114,6 +122,7 @@ export const server = {
       }
 
       const offer = ctaVariant ? getCtaOfferPackage(ctaVariant) : undefined;
+
       const lead = {
         email: input.email,
         experimentOffer: offer?.offerName,
@@ -122,6 +131,7 @@ export const server = {
         name: input.name,
         website: input.website,
       };
+
       const { html, subject, text } = buildContactLeadEmail(lead);
 
       try {
@@ -151,10 +161,12 @@ export const server = {
         });
         const cause = error instanceof Error ? error : new Error(String(error));
         log.error(cause);
+
         const actionError = new ActionError({
           code: "INTERNAL_SERVER_ERROR",
           message: SEND_FAILED_MESSAGE,
         });
+
         actionError.cause = cause;
         throw actionError;
       }

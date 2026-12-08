@@ -3,24 +3,25 @@
   id="api-status"
 >
   <div
-    class="h-2 w-2 rounded-full bg-amber-500 animate-ping"
+    class="h-2 w-2 animate-ping rounded-full bg-amber-500"
     id="footer-status-ping"
   ></div>
   <span class="text-(--text-muted)">Edge API:</span>
-  <span class="font-semibold text-(--text-primary)" id="footer-status-text"
-    >Checking status...</span
-  >
+  <span class="font-semibold text-(--text-primary)" id="footer-status-text">
+    Checking status...
+  </span>
 </div>
 
 <script>
   import { orpc } from "../lib/orpc";
 
-  const statusPing = document.getElementById("footer-status-ping");
-  const statusText = document.getElementById("footer-status-text");
+  const statusPing = document.querySelector("#footer-status-ping");
+  const statusText = document.querySelector("#footer-status-text");
 
   async function checkHealth() {
     try {
       await orpc.healthCheck();
+
       if (statusPing && statusText) {
         statusPing.className = "h-2 w-2 rounded-full bg-emerald-500";
         statusText.textContent = "Connected (Healthy)";

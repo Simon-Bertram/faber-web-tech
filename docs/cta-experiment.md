@@ -6,10 +6,10 @@ Runbook for `cta_offer_friction_v1`: a sticky, edge-assigned A/B test of two pri
 
 Both arms are **new** offers (the old “Digital Growth Audit” label is retired for this test). You learn which new offer wins — not whether either beats the old line.
 
-| Variant | Button | Friction |
-| --- | --- | --- |
-| `control` | Book a 15-minute website review | Higher — live review |
-| `variant` | Request a free site audit | Lower — async free audit |
+| Variant   | Button                          | Friction                 |
+| --------- | ------------------------------- | ------------------------ |
+| `control` | Book a 15-minute website review | Higher — live review     |
+| `variant` | Request a free site audit       | Lower — async free audit |
 
 **Primary metric:** enquiry rate = successful `contact.submit` count / **unique** `experiment.expose` count, by `variant`.
 
@@ -36,10 +36,10 @@ flowchart LR
 
 ## Cookies
 
-| Cookie | Value | Role |
-| --- | --- | --- |
-| `fwt_exp_cta_v1` | `control` \| `variant` | Sticky assignment |
-| `fwt_exp_exclude` | `1` | Opt out / operator self-exclude |
+| Cookie            | Value                  | Role                            |
+| ----------------- | ---------------------- | ------------------------------- |
+| `fwt_exp_cta_v1`  | `control` \| `variant` | Sticky assignment               |
+| `fwt_exp_exclude` | `1`                    | Opt out / operator self-exclude |
 
 **PECR stance (not legal advice):** statistical-purposes cookie for aggregate site improvement; disclosure on [/privacy](/privacy); simple free object via [/experiments/opt-out](/experiments/opt-out). No consent banner for this cookie alone. UK GDPR: legitimate interests documented on the privacy page.
 

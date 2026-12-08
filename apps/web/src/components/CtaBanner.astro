@@ -8,7 +8,7 @@ const cta = getCtaOfferPackage(ctaVariant);
 
 <!-- CtaBanner.astro - Primary Conversion Trigger Section -->
 <section
-  class="relative overflow-hidden py-16 md:py-24 border-t border-(--border-subtle) bg-(--bg-surface) transition-colors"
+  class="relative overflow-hidden border-t border-(--border-subtle) bg-(--bg-surface) py-16 transition-colors md:py-24"
   id="contact"
 >
   <!-- Subtle Ambient Glow -->
@@ -17,27 +17,23 @@ const cta = getCtaOfferPackage(ctaVariant);
     class="pointer-events-none absolute -bottom-24 left-1/2 -z-10 h-87.5 w-150 -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,92,0,0.15),transparent_70%)] blur-3xl"
   ></div>
 
-  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
-    <span
-      class="inline-block rounded-full border border-(--primary)/30 bg-(--primary-container) px-3.5 py-1 font-mono text-xs font-semibold text-(--primary) uppercase tracking-widest mb-4"
-    >
+  <div class="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+    <span class="mb-4 inline-block rounded-full border border-(--primary)/30 bg-(--primary-container) px-3.5 py-1 font-mono text-xs font-semibold tracking-widest text-(--primary) uppercase">
       Get Started Today
     </span>
 
-    <h2
-      class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-(--text-primary) leading-tight mb-4"
-    >
+    <h2 class="mb-4 text-3xl leading-tight font-extrabold tracking-tight text-(--text-primary) sm:text-4xl lg:text-5xl">
       Ready for Digital Infrastructure That Scales Your Profit?
     </h2>
 
-    <p class="text-lg text-(--text-secondary) max-w-2xl mx-auto mb-8">
+    <p class="mx-auto mb-8 max-w-2xl text-lg text-(--text-secondary)">
       Stop losing customers to slow-loading pages and wasting weekends on manual
       operations. {cta.bannerSupport}
     </p>
 
-    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+    <div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
       <a
-        class="inline-flex h-12 w-full sm:w-auto items-center justify-center rounded px-8 text-sm font-semibold uppercase tracking-wider text-white bg-(--primary) shadow-lg transition-all hover:bg-(--primary-hover) hover:shadow-[0_4px_20px_var(--primary-glow)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)"
+        class="inline-flex h-12 w-full items-center justify-center rounded bg-(--primary) px-8 text-sm font-semibold tracking-wider text-white uppercase shadow-lg transition-all hover:bg-(--primary-hover) hover:shadow-[0_4px_20px_var(--primary-glow)] focus-visible:ring-2 focus-visible:ring-(--primary) focus-visible:outline-none active:scale-[0.98] sm:w-auto"
         data-exp-cta={ctaVariant}
         href={cta.href}
       >
@@ -60,16 +56,14 @@ const cta = getCtaOfferPackage(ctaVariant);
       </a>
 
       <a
-        class="inline-flex h-12 w-full sm:w-auto items-center justify-center rounded border border-(--border-subtle) bg-(--bg-canvas) px-8 text-sm font-semibold uppercase tracking-wider text-(--text-primary) transition-all hover:border-(--border-hover) hover:bg-(--bg-surface-elevated) active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)"
+        class="inline-flex h-12 w-full items-center justify-center rounded border border-(--border-subtle) bg-(--bg-canvas) px-8 text-sm font-semibold tracking-wider text-(--text-primary) uppercase transition-all hover:border-(--border-hover) hover:bg-(--bg-surface-elevated) focus-visible:ring-2 focus-visible:ring-(--primary) focus-visible:outline-none active:scale-[0.98] sm:w-auto"
         href="/dashboard"
       >
         <span>Explore Client Dashboard</span>
       </a>
     </div>
 
-    <div
-      class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs font-mono text-(--text-muted)"
-    >
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 font-mono text-xs text-(--text-muted)">
       <span class="flex items-center gap-1.5">
         <CheckIcon
           aria-hidden="true"

@@ -11,10 +11,10 @@ import {
 <Layout title="Set up authenticator - Admin">
   <AdminGate requireTwoFactor={false} />
   <div class="mx-auto max-w-lg px-4 py-12">
-    <h1 class="mb-2 font-display font-bold text-3xl text-(--text-primary)">
+    <h1 class="mb-2 font-display text-3xl font-bold text-(--text-primary)">
       Set up two-factor authentication
     </h1>
-    <p class="mb-8 text-(--text-secondary) text-sm">
+    <p class="mb-8 text-sm text-(--text-secondary)">
       Admin access requires an authenticator app such as Microsoft
       Authenticator. Scan the QR code, then enter a code to finish setup. Store
       the backup codes offline — they are shown once.
@@ -26,26 +26,26 @@ import {
       </button>
 
       <div class="hidden space-y-4" id="enroll-step">
-        <div
-          class="flex justify-center rounded border border-(--border-subtle) bg-white p-4"
-        >
-          <img alt="Authenticator QR code" class="h-48 w-48" id="qr-image">
+        <div class="flex justify-center rounded border border-(--border-subtle) bg-white p-4">
+          <img alt="Authenticator QR code" class="h-48 w-48" id="qr-image" />
         </div>
-        <p class="break-all text-(--text-muted) text-xs" id="manual-uri"></p>
+        <p class="text-xs break-all text-(--text-muted)" id="manual-uri"></p>
 
         <div>
-          <h2 class="mb-2 font-semibold text-(--text-primary) text-sm">
+          <h2 class="mb-2 text-sm font-semibold text-(--text-primary)">
             Backup codes
           </h2>
           <ul
-            class="grid grid-cols-2 gap-2 font-mono text-(--text-secondary) text-sm"
+            class="grid grid-cols-2 gap-2 font-mono text-sm text-(--text-secondary)"
             id="backup-codes"
           ></ul>
         </div>
 
         <form class="space-y-4" id="verify-form">
           <div>
-            <label class={authLabelClass} for="code">Authenticator code</label>
+            <label class={authLabelClass} for="code">
+              Authenticator code
+            </label>
             <input
               autocomplete="one-time-code"
               class={authFieldClass}
@@ -55,7 +55,7 @@ import {
               placeholder="123456"
               required
               type="text"
-            >
+            />
           </div>
           <button class={authButtonClass} type="submit">
             Confirm and enable
@@ -64,10 +64,10 @@ import {
       </div>
 
       <p
-        class="hidden text-rose-600 text-sm dark:text-rose-400"
+        class="hidden text-sm text-rose-600 dark:text-rose-400"
         id="form-error"
       ></p>
-      <p class="hidden text-(--text-secondary) text-sm" id="form-status"></p>
+      <p class="hidden text-sm text-(--text-secondary)" id="form-status"></p>
     </div>
   </div>
 </Layout>
@@ -77,24 +77,30 @@ import {
 
   import { authClient } from "../../../lib/auth-client";
 
-  const startButton = document.getElementById(
-    "start-setup"
+  const startButton = document.querySelector(
+    "#start-setup"
   ) as HTMLButtonElement;
-  const enrollStep = document.getElementById("enroll-step") as HTMLDivElement;
-  const qrImage = document.getElementById("qr-image") as HTMLImageElement;
-  const manualUri = document.getElementById(
-    "manual-uri"
+
+  const enrollStep = document.querySelector("#enroll-step") as HTMLDivElement;
+  const qrImage = document.querySelector("#qr-image") as HTMLImageElement;
+
+  const manualUri = document.querySelector(
+    "#manual-uri"
   ) as HTMLParagraphElement;
-  const backupCodesList = document.getElementById(
-    "backup-codes"
+
+  const backupCodesList = document.querySelector(
+    "#backup-codes"
   ) as HTMLUListElement;
-  const verifyForm = document.getElementById("verify-form") as HTMLFormElement;
-  const codeInput = document.getElementById("code") as HTMLInputElement;
-  const formError = document.getElementById(
-    "form-error"
+
+  const verifyForm = document.querySelector("#verify-form") as HTMLFormElement;
+  const codeInput = document.querySelector("#code") as HTMLInputElement;
+
+  const formError = document.querySelector(
+    "#form-error"
   ) as HTMLParagraphElement;
-  const formStatus = document.getElementById(
-    "form-status"
+
+  const formStatus = document.querySelector(
+    "#form-status"
   ) as HTMLParagraphElement;
 
   startButton.addEventListener("click", async () => {
@@ -106,14 +112,16 @@ import {
       const { data, error } = await authClient.twoFactor.enable({
         method: "totp",
       });
+
       if (error || !data || data.method !== "totp") {
         formError.textContent =
           error?.message || "Could not start authenticator setup.";
         formError.classList.remove("hidden");
+
         return;
       }
 
-      const totpURI = data.totpURI;
+      const { totpURI } = data;
       qrImage.src = await QRCode.toDataURL(totpURI, {
         errorCorrectionLevel: "M",
         margin: 1,
@@ -121,11 +129,13 @@ import {
       });
       manualUri.textContent = totpURI;
       backupCodesList.replaceChildren();
+
       for (const code of data.backupCodes ?? []) {
         const item = document.createElement("li");
         item.textContent = code;
-        backupCodesList.appendChild(item);
+        backupCodesList.append(item);
       }
+
       enrollStep.classList.remove("hidden");
       startButton.classList.add("hidden");
       formStatus.textContent =
@@ -143,9 +153,11 @@ import {
   verifyForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     formError.classList.add("hidden");
+
     const submitButton = verifyForm.querySelector(
       'button[type="submit"]'
     ) as HTMLButtonElement;
+
     submitButton.disabled = true;
     submitButton.textContent = "Confirming...";
 
@@ -154,11 +166,14 @@ import {
         code: codeInput.value.trim(),
         trustDevice: false,
       });
+
       if (error) {
         formError.textContent = error.message || "Invalid code.";
         formError.classList.remove("hidden");
+
         return;
       }
+
       window.location.href = "/admin";
     } catch {
       formError.textContent = "An unexpected error occurred.";

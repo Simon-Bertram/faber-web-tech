@@ -5,41 +5,48 @@ The audit pipeline is the same shape in every framework: register `auditEnricher
 ## Hono
 
 ```ts
-import { Hono } from "hono";
-import { evlog, type EvlogVariables } from "evlog/hono";
 import { auditEnricher, auditOnly, signed } from "evlog";
 import { createAxiomDrain } from "evlog/axiom";
 import { createFsDrain } from "evlog/fs";
+import { evlog, type EvlogVariables } from "evlog/hono";
+import { Hono } from "hono";
 
 const main = createAxiomDrain({ dataset: "logs" });
-const auditSink = auditOnly(signed(createFsDrain({ dir: ".audit/" }), { strategy: "hash-chain" }), {
-  await: true,
-});
+const auditSink = auditOnly(
+  signed(createFsDrain({ dir: ".audit/" }), { strategy: "hash-chain" }),
+  {
+    await: true,
+  }
+);
 
 const app = new Hono<EvlogVariables>();
 app.use(
   evlog({
-    enrich: (ctx) => auditEnricher({ tenantId: (c) => c.headers?.["x-tenant-id"] })(ctx),
+    enrich: (ctx) =>
+      auditEnricher({ tenantId: (c) => c.headers?.["x-tenant-id"] })(ctx),
     drain: async (ctx) => {
       await Promise.all([main(ctx), auditSink(ctx)]);
     },
-  }),
+  })
 );
 ```
 
 ## Express
 
 ```ts
-import express from "express";
-import { evlog } from "evlog/express";
 import { auditEnricher, auditOnly, signed } from "evlog";
 import { createAxiomDrain } from "evlog/axiom";
+import { evlog } from "evlog/express";
 import { createFsDrain } from "evlog/fs";
+import express from "express";
 
 const main = createAxiomDrain({ dataset: "logs" });
-const auditSink = auditOnly(signed(createFsDrain({ dir: ".audit/" }), { strategy: "hash-chain" }), {
-  await: true,
-});
+const auditSink = auditOnly(
+  signed(createFsDrain({ dir: ".audit/" }), { strategy: "hash-chain" }),
+  {
+    await: true,
+  }
+);
 
 const app = express();
 app.use(
@@ -48,23 +55,26 @@ app.use(
     drain: async (ctx) => {
       await Promise.all([main(ctx), auditSink(ctx)]);
     },
-  }),
+  })
 );
 ```
 
 ## Next.js (App Router)
 
 ```ts
-// lib/evlog.ts
-import { createEvlog } from "evlog/next";
 import { auditEnricher, auditOnly, signed } from "evlog";
 import { createAxiomDrain } from "evlog/axiom";
 import { createFsDrain } from "evlog/fs";
+// lib/evlog.ts
+import { createEvlog } from "evlog/next";
 
 const main = createAxiomDrain({ dataset: "logs" });
-const auditSink = auditOnly(signed(createFsDrain({ dir: ".audit/" }), { strategy: "hash-chain" }), {
-  await: true,
-});
+const auditSink = auditOnly(
+  signed(createFsDrain({ dir: ".audit/" }), { strategy: "hash-chain" }),
+  {
+    await: true,
+  }
+);
 
 export const { withEvlog, useLogger } = createEvlog({
   service: "my-app",

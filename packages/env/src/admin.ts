@@ -18,9 +18,11 @@ export function parseAdminEmails(
   value: string | undefined = DEFAULT_ADMIN_EMAILS
 ): string[] {
   const parsed = adminEmailsSchema.safeParse(value ?? DEFAULT_ADMIN_EMAILS);
+
   if (!parsed.success) {
     return [];
   }
+
   return parsed.data;
 }
 
@@ -31,9 +33,12 @@ export function isAdminEmail(
   if (!email) {
     return false;
   }
+
   const allowlist = parseAdminEmails(adminEmails);
+
   if (allowlist.length === 0) {
     return false;
   }
+
   return allowlist.includes(email.trim().toLowerCase());
 }

@@ -1,7 +1,7 @@
-import { PUBLIC_SERVER_URL } from "astro:env/client";
 import type { AppRouterClient } from "@faber-web/api/routers/index";
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
+import { PUBLIC_SERVER_URL } from "astro:env/client";
 
 import { getServerUrl } from "./server-url";
 

@@ -1,6 +1,6 @@
 import { SIGNED_URL_TTL_SECONDS } from "./constants";
 
-const TRAILING_SLASH = /\/$/;
+const TRAILING_SLASH = /\/$/u;
 
 export type IntakeSignedMethod = "PUT" | "GET";
 
@@ -16,13 +16,15 @@ export interface IntakeSignedPayload {
 function toBase64Url(bytes: ArrayBuffer | Uint8Array): string {
   const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   let binary = "";
+
   for (const byte of view) {
-    binary += String.fromCharCode(byte);
+    binary += String.fromCodePoint(byte);
   }
+
   return btoa(binary)
     .replaceAll("+", "-")
     .replaceAll("/", "_")
-    .replace(/[=]+$/g, "");
+    .replaceAll(/[=]+$/gu, "");
 }
 
 function fromBase64Url(value: string): Uint8Array<ArrayBuffer> {
@@ -30,11 +32,14 @@ function fromBase64Url(value: string): Uint8Array<ArrayBuffer> {
     .replaceAll("-", "+")
     .replaceAll("_", "/")
     .padEnd(Math.ceil(value.length / 4) * 4, "=");
+
   const binary = atob(padded);
   const bytes = new Uint8Array(binary.length);
+
   for (let i = 0; i < binary.length; i += 1) {
-    bytes[i] = binary.charCodeAt(i);
+    bytes[i] = binary.codePointAt(i) ?? 0;
   }
+
   return bytes;
 }
 
@@ -50,11 +55,13 @@ function hmacKey(secret: string): Promise<CryptoKey> {
 
 async function sign(secret: string, message: string): Promise<string> {
   const key = await hmacKey(secret);
+
   const signature = await crypto.subtle.sign(
     "HMAC",
     key,
     new TextEncoder().encode(message)
   );
+
   return toBase64Url(signature);
 }
 
@@ -65,6 +72,7 @@ async function verify(
 ): Promise<boolean> {
   const key = await hmacKey(secret);
   const signatureBytes = fromBase64Url(signature);
+
   return crypto.subtle.verify(
     "HMAC",
     key,
@@ -81,6 +89,7 @@ function decodePayload(encoded: string): IntakeSignedPayload | null {
   try {
     const json = new TextDecoder().decode(fromBase64Url(encoded));
     const parsed: unknown = JSON.parse(json);
+
     if (
       typeof parsed !== "object" ||
       parsed === null ||
@@ -95,6 +104,7 @@ function decodePayload(encoded: string): IntakeSignedPayload | null {
     }
 
     const candidate = parsed as IntakeSignedPayload;
+
     if (
       typeof candidate.assetId !== "string" ||
       typeof candidate.contentType !== "string" ||
@@ -121,6 +131,7 @@ export async function mintIntakeSignedToken(
   const full: IntakeSignedPayload = { ...payload, exp };
   const body = encodePayload(full);
   const signature = await sign(secret, body);
+
   return {
     expiresAt: exp * 1000,
     token: `${body}.${signature}`,
@@ -132,16 +143,19 @@ export async function verifyIntakeSignedToken(
   token: string
 ): Promise<IntakeSignedPayload | null> {
   const [body, signature] = token.split(".");
+
   if (!(body && signature)) {
     return null;
   }
 
   const valid = await verify(secret, body, signature);
+
   if (!valid) {
     return null;
   }
 
   const payload = decodePayload(body);
+
   if (!payload) {
     return null;
   }
@@ -158,5 +172,6 @@ export function buildIntakeSignedUrl(
   token: string
 ): string {
   const base = serverBaseUrl.replace(TRAILING_SLASH, "");
+
   return `${base}/intake/r2/${encodeURIComponent(token)}`;
 }

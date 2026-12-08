@@ -13,20 +13,24 @@ const fieldClass =
   "min-h-11 w-full rounded border border-(--border-subtle) bg-(--bg-canvas) px-4 py-2.5 text-(--text-primary) placeholder:text-(--text-muted) transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)";
 
 type IntakeDetail = Awaited<ReturnType<typeof orpc.client.intake.list>>;
+
 type IntakeItem = IntakeDetail["items"][number];
 
 function bannerToneClass(tone: string) {
   if (tone === "action") {
     return "border-amber-500/50 bg-amber-500/10";
   }
+
   if (tone === "done") {
     return "border-emerald-500/40 bg-emerald-500/10";
   }
+
   return "border-(--border-subtle) bg-(--bg-surface)";
 }
 
 function assetCard(asset: IntakeItem["assets"][number], canEdit: boolean) {
   const isImage = asset.contentType.startsWith("image/");
+
   return `
       <li class="flex flex-wrap items-center gap-3 rounded-lg border border-(--border-subtle) bg-(--bg-canvas) px-3 py-2" data-asset-id="${asset.id}">
         ${
@@ -50,21 +54,25 @@ function acceptedBody(item: IntakeItem) {
   const parts = [
     `<p class="text-(--text-secondary) text-sm">Accepted — no further client edits.</p>`,
   ];
+
   if (item.assets.length > 0) {
     parts.push(
       `<ul class="space-y-2">${item.assets.map((asset) => assetCard(asset, false)).join("")}</ul>`
     );
   }
+
   if (item.textValue) {
     parts.push(
       `<p class="whitespace-pre-wrap text-(--text-secondary) text-sm">${escapeHtml(item.textValue)}</p>`
     );
   }
+
   if (item.linkUrl) {
     parts.push(
       `<a class="text-(--primary) text-sm hover:underline" href="${escapeHtml(item.linkUrl)}" rel="noopener" target="_blank">${escapeHtml(item.linkUrl)}</a>`
     );
   }
+
   return parts.join("");
 }
 
@@ -72,6 +80,7 @@ function revisionAlert(item: IntakeItem) {
   if (!(item.status === "needs_revision" && item.adminComment)) {
     return "";
   }
+
   return `<div class="rounded-lg border border-rose-500/50 bg-rose-500/10 p-3 text-rose-900 text-sm dark:text-rose-100" role="alert">
             <p class="font-medium">Needs revision</p>
             <p class="mt-1">${escapeHtml(item.adminComment)}</p>
@@ -82,6 +91,7 @@ function helpButton(item: IntakeItem) {
   if (!item.required) {
     return "";
   }
+
   return `<button class="min-h-11 rounded border border-(--border-subtle) px-4 text-sm" data-need-help="${item.id}" type="button">I don't have this / need help</button>`;
 }
 
@@ -151,15 +161,19 @@ function itemControls(item: IntakeItem) {
   if (item.status === "accepted") {
     return acceptedBody(item);
   }
+
   if (item.kind === "file") {
     return fileControls(item);
   }
+
   if (item.kind === "text") {
     return textControls(item);
   }
+
   if (item.kind === "link") {
     return linkControls(item);
   }
+
   return credentialControls(item);
 }
 
@@ -172,15 +186,19 @@ function setItemError(
   const el = intakeList.querySelector(
     `[data-item-error="${itemId}"]`
   ) as HTMLElement | null;
+
   if (!el) {
     return;
   }
+
   if (message) {
     el.hidden = false;
     el.textContent = message;
     intakeLive.textContent = message;
+
     return;
   }
+
   el.hidden = true;
   el.textContent = "";
 }
@@ -195,9 +213,11 @@ async function uploadFile(params: {
 }) {
   const { file, intakeList, intakeLive, itemId, refresh } = params;
   setItemError(intakeList, intakeLive, itemId, null);
+
   const status = intakeList.querySelector(
     `[data-upload-status="${itemId}"]`
   ) as HTMLElement | null;
+
   const note = (
     intakeList.querySelector(
       `[data-client-note="${itemId}"]`
@@ -208,21 +228,26 @@ async function uploadFile(params: {
     if (status) {
       status.textContent = "Uploading…";
     }
+
     intakeLive.textContent = "Uploading file";
+
     const minted = await orpc.client.intake.mintUploadUrl({
       contentType: contentTypeForFile(file),
       filename: file.name,
       intakeItemId: itemId,
       sizeBytes: file.size,
     });
+
     const put = await fetch(minted.url, {
       body: file,
       headers: { "Content-Type": minted.contentType },
       method: "PUT",
     });
+
     if (!put.ok) {
       throw new Error("Upload failed. Please try again.");
     }
+
     await orpc.client.intake.confirmUpload({
       assetId: minted.assetId,
       clientNote: note,
@@ -237,6 +262,7 @@ async function uploadFile(params: {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Upload failed";
     setItemError(intakeList, intakeLive, itemId, message);
+
     if (status) {
       status.textContent = "";
     }
@@ -255,14 +281,18 @@ function wireIntake(params: {
   for (const input of intakeList.querySelectorAll("[data-file-input]")) {
     input.addEventListener("change", (event) => {
       const { target } = event;
+
       if (!(target instanceof HTMLInputElement)) {
         return;
       }
+
       const itemId = target.dataset.fileInput ?? "";
       const file = target.files?.[0];
+
       if (!file) {
         return;
       }
+
       uploadFile({
         file,
         intakeList,
@@ -271,7 +301,7 @@ function wireIntake(params: {
         projectId,
         refresh,
       })
-        .catch(() => undefined)
+        .catch(() => {})
         .finally(() => {
           target.value = "";
         });
@@ -283,6 +313,7 @@ function wireIntake(params: {
       if (!(button instanceof HTMLButtonElement)) {
         return;
       }
+
       const id = button.dataset.deleteAsset ?? "";
       orpc.client.intake
         .deleteAsset({ id })
@@ -290,7 +321,7 @@ function wireIntake(params: {
           intakeLive.textContent = "File removed";
           await refresh();
         })
-        .catch(() => undefined);
+        .catch(() => {});
     });
   }
 
@@ -299,27 +330,34 @@ function wireIntake(params: {
       if (!(button instanceof HTMLButtonElement)) {
         return;
       }
+
       const itemId = button.dataset.submitItem ?? "";
       const item = items.find((entry) => entry.id === itemId);
+
       if (!item) {
         return;
       }
+
       setItemError(intakeList, intakeLive, itemId, null);
+
       const clientNote = (
         intakeList.querySelector(
           `[data-client-note="${itemId}"]`
         ) as HTMLTextAreaElement | null
       )?.value;
+
       const textValue = (
         intakeList.querySelector(
           `[data-text-value="${itemId}"]`
         ) as HTMLTextAreaElement | null
       )?.value;
+
       const linkUrl = (
         intakeList.querySelector(
           `[data-link-url="${itemId}"]`
         ) as HTMLInputElement | null
       )?.value;
+
       const sharedViaPasswordManager = (
         intakeList.querySelector(
           `[data-shared-pm="${itemId}"]`
@@ -354,11 +392,15 @@ function wireIntake(params: {
       if (!(button instanceof HTMLButtonElement)) {
         return;
       }
+
       const itemId = button.dataset.needHelp ?? "";
+
       const noteEl = intakeList.querySelector(
         `[data-client-note="${itemId}"]`
       ) as HTMLTextAreaElement | null;
+
       const clientNote = noteEl?.value.trim() ?? "";
+
       if (!clientNote) {
         setItemError(
           intakeList,
@@ -367,8 +409,10 @@ function wireIntake(params: {
           "Add a short note explaining what you need help with."
         );
         noteEl?.focus();
+
         return;
       }
+
       orpc.client.intake
         .requestHelp({ clientNote, id: itemId })
         .then(async () => {
@@ -413,6 +457,7 @@ export function renderClientIntake(params: {
     projectId,
     refresh,
   } = params;
+
   const { items, progress } = intake;
   const copy = bannerCopy(progress, "client");
   intakeBanner.hidden = false;
@@ -429,6 +474,7 @@ export function renderClientIntake(params: {
   if (items.length === 0) {
     intakeList.innerHTML =
       '<p class="text-(--text-muted) text-sm">No intake items yet.</p>';
+
     return;
   }
 
@@ -458,5 +504,5 @@ export function renderClientIntake(params: {
     .join("");
 
   wireIntake({ intakeList, intakeLive, items, projectId, refresh });
-  hydrateIntakeThumbnails(intakeList).catch(() => undefined);
+  hydrateIntakeThumbnails(intakeList).catch(() => {});
 }

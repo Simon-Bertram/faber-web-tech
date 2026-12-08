@@ -16,6 +16,7 @@ export const adminClientsRouter = {
     )
     .handler(async ({ context, input }) => {
       const id = newId();
+
       const [row] = await context.db
         .insert(clientProfile)
         .values({
@@ -24,6 +25,7 @@ export const adminClientsRouter = {
           notes: input.notes ?? null,
         })
         .returning();
+
       return row;
     }),
 

@@ -33,9 +33,11 @@ export function isNavGroup(item: NavItem): item is NavGroup {
 
 function splitHref(href: string): { pathname: string; hash: string } {
   const hashIndex = href.indexOf("#");
+
   if (hashIndex === -1) {
     return { hash: "", pathname: href };
   }
+
   return {
     hash: href.slice(hashIndex),
     pathname: href.slice(0, hashIndex) || "/",
@@ -46,6 +48,7 @@ function normalizePathname(pathname: string): string {
   if (pathname.length > 1 && pathname.endsWith("/")) {
     return pathname.slice(0, -1);
   }
+
   return pathname;
 }
 
@@ -76,6 +79,7 @@ export function isNavLinkActive(
 /** Services section is current on /solutions or /ai-applications. */
 export function isServicesSectionActive(pathname: string): boolean {
   const normalizedPath = normalizePathname(pathname);
+
   return (
     normalizedPath === "/solutions" || normalizedPath === "/ai-applications"
   );
@@ -89,5 +93,6 @@ export function isNavItemActive(
   if (isNavGroup(item)) {
     return isServicesSectionActive(pathname);
   }
+
   return isNavLinkActive(pathname, hash, item.href);
 }

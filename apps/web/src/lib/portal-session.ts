@@ -18,6 +18,7 @@ export async function fetchPortalSession(
   request: Request
 ): Promise<PortalSession | null> {
   const cookie = request.headers.get("cookie");
+
   if (!cookie) {
     return null;
   }

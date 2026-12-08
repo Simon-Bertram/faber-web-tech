@@ -1,5 +1,7 @@
-import { type AuthBindings, createAuth } from "@faber-web/auth";
-import { createDb, type Db } from "@faber-web/db";
+import { createAuth } from "@faber-web/auth";
+import type { AuthBindings } from "@faber-web/auth";
+import { createDb } from "@faber-web/db";
+import type { Db } from "@faber-web/db";
 import { user } from "@faber-web/db/schema/auth";
 import { isAdminEmail } from "@faber-web/env/admin";
 import { eq } from "drizzle-orm";
@@ -42,6 +44,7 @@ export async function createContext({ context }: CreateContextOptions) {
   const bindings = context.env;
   const db = createDb(bindings.DB);
   const auth = createAuth(bindings);
+
   const rawSession = await auth.api.getSession({
     headers: context.req.raw.headers,
   });
@@ -53,6 +56,7 @@ export async function createContext({ context }: CreateContextOptions) {
       role?: string;
       twoFactorEnabled?: boolean;
     };
+
     const role = await resolveUserRole(
       db,
       sessionUser.id,

@@ -19,40 +19,34 @@ const icons = {
 } as const;
 ---
 
-<section
-  class="border-b border-(--border-subtle) bg-(--bg-surface) py-8 transition-colors"
->
+<section class="border-b border-(--border-subtle) bg-(--bg-surface) py-8 transition-colors">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div
-      class="flex flex-col md:flex-row md:items-center justify-between gap-6"
-    >
+    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
       <div class="max-w-xs">
-        <span
-          class="font-mono text-xs font-semibold uppercase tracking-widest text-(--primary)"
-        >
+        <span class="font-mono text-xs font-semibold tracking-widest text-(--primary) uppercase">
           Technology Stack
         </span>
-        <p class="text-sm font-medium text-(--text-secondary) mt-1">
+        <p class="mt-1 text-sm font-medium text-(--text-secondary)">
           Pages that load fast, stay fast worldwide, and get found in search.
         </p>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-7 gap-3 flex-1">
+      <div class="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-7">
         {technologies.map((tech) => {
           const Icon = icons[tech.slug as keyof typeof icons];
           return (
             <a
-              class="group rounded border border-(--border-subtle) bg-(--bg-canvas) p-3 text-center transition-all hover:border-(--border-hover) hover:bg-(--bg-surface-elevated) focus-visible:outline-none focus-visible:ring-(--primary) focus-visible:ring-2"
+              class="group rounded border border-(--border-subtle) bg-(--bg-canvas) p-3 text-center transition-all hover:border-(--border-hover) hover:bg-(--bg-surface-elevated) focus-visible:ring-2 focus-visible:ring-(--primary) focus-visible:outline-none"
               href={`#why-${tech.slug}`}
             >
               <Icon
                 aria-hidden="true"
                 class="m-2.5 mx-auto h-12 w-12 text-(--text-primary)"
               />
-              <div class="mb-2 font-bold font-mono text-(--text-primary) transition-colors group-hover:text-(--primary)">
+              <div class="mb-2 font-mono font-bold text-(--text-primary) transition-colors group-hover:text-(--primary)">
                 {tech.name}
               </div>
-              <div class="mt-0.5 text-(--text-muted) text-sm leading-tight">
+              <div class="mt-0.5 text-sm leading-tight text-(--text-muted)">
                 {tech.role}
               </div>
             </a>

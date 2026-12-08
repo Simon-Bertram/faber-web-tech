@@ -2,11 +2,13 @@ import { parseTurnstileHostnames } from "@faber-web/env/turnstile";
 
 const SITEVERIFY_URL =
   "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+
 const SITEVERIFY_TIMEOUT_MS = 10_000;
 const MAX_TOKEN_LENGTH = 2048;
 
 export async function verifyTurnstileToken(options) {
   const { expectedAction, remoteip, secret, token } = options;
+
   const allowedHostnames = new Set(
     parseTurnstileHostnames(options.allowedHostnames)
   );
@@ -28,11 +30,13 @@ export async function verifyTurnstileToken(options) {
   }
 
   let result;
+
   try {
     const body = new URLSearchParams({
       response: token,
       secret,
     });
+
     if (remoteip) {
       body.set("remoteip", remoteip);
     }

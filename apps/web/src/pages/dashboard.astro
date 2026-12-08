@@ -9,22 +9,20 @@ import PortalLayout from "../layouts/PortalLayout.astro";
 >
   <div class="space-y-6">
     <div>
-      <p class="font-mono text-(--text-muted) text-xs uppercase tracking-wider">
+      <p class="font-mono text-xs tracking-wider text-(--text-muted) uppercase">
         Client portal
       </p>
-      <h1 class="mt-1 font-display font-bold text-3xl text-(--text-primary)">
+      <h1 class="mt-1 font-display text-3xl font-bold text-(--text-primary)">
         My projects
       </h1>
     </div>
 
     <div class="hidden" id="pending-state">
-      <div
-        class="rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-8 text-center"
-      >
-        <h2 class="font-display font-semibold text-(--text-primary) text-xl">
+      <div class="rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-8 text-center">
+        <h2 class="font-display text-xl font-semibold text-(--text-primary)">
           Account pending access
         </h2>
-        <p class="mx-auto mt-2 max-w-md text-(--text-secondary) text-sm">
+        <p class="mx-auto mt-2 max-w-md text-sm text-(--text-secondary)">
           You're signed in. We'll link your account to a project shortly — check
           back once you've heard from us.
         </p>
@@ -33,16 +31,26 @@ import PortalLayout from "../layouts/PortalLayout.astro";
 
     <div class="hidden space-y-3" id="project-list"></div>
 
-    <p class="text-(--text-muted) text-sm" id="dashboard-status">Loading…</p>
+    <p class="text-sm text-(--text-muted)" id="dashboard-status">
+      Loading…
+    </p>
   </div>
 </PortalLayout>
 
 <script>
   import { orpc } from "../lib/orpc";
 
-  const status = document.getElementById("dashboard-status")!;
-  const pending = document.getElementById("pending-state")!;
-  const list = document.getElementById("project-list")!;
+  const status = document.querySelector("#dashboard-status");
+  const pending = document.querySelector("#pending-state");
+  const list = document.querySelector("#project-list");
+
+  if (
+    !(status instanceof HTMLElement) ||
+    !(pending instanceof HTMLElement) ||
+    !(list instanceof HTMLElement)
+  ) {
+    throw new TypeError("Dashboard markup missing required elements");
+  }
 
   function statusLabel(value: string) {
     return value.replaceAll("_", " ");
@@ -55,6 +63,7 @@ import PortalLayout from "../layouts/PortalLayout.astro";
 
       if (projects.length === 0) {
         pending.classList.remove("hidden");
+
         return;
       }
 

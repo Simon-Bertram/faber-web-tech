@@ -6,7 +6,7 @@ Bot verification uses [Cloudflare Turnstile](https://developers.cloudflare.com/t
 
 Turnstile is three independent controls, not one config knob:
 
-1. **Widget Hostname Management** (Cloudflare dashboard / API) — which pages may *render* the widget for a given sitekey. The sitekey is public (it ships in HTML); this hostname list is the main client-side abuse control.
+1. **Widget Hostname Management** (Cloudflare dashboard / API) — which pages may _render_ the widget for a given sitekey. The sitekey is public (it ships in HTML); this hostname list is the main client-side abuse control.
 2. **Sitekey + secret pair** — a production pair versus Cloudflare’s **test** pair. They do not mix: the production secret rejects dummy tokens; the test secret rejects real tokens.
 3. **Server siteverify checks** (`TURNSTILE_HOSTNAMES`, expected `action`) — after siteverify returns `success`, still require the returned hostname (and usually `action`) to match the deployment.
 
@@ -26,8 +26,8 @@ It feels helpful (the widget renders locally), but:
 
 ## Environment matrix
 
-| | Production | Local / Alchemy non-prod |
-|---|---|---|
+|  | Production | Local / Alchemy non-prod |
+| --- | --- | --- |
 | Widget domains | `faberwebtech.com`, `www.faberwebtech.com` only | N/A (test sitekey needs no widget) |
 | Sitekey | real widget (`PUBLIC_TURNSTILE_SITEKEY`) | `1x00000000000000000000AA` (always pass, visible) |
 | Secret | Worker secret (`TURNSTILE_SECRET` / `TURNSTILE_SECRET_KEY`) | `1x0000000000000000000000000000000AA` |
@@ -56,7 +56,7 @@ Preferred order when changing both: land local test keys first, then trim the wi
 ## Failure modes
 
 | Symptom | Likely cause |
-|---|---|
+| --- | --- |
 | Widget blank / domain error locally with prod sitekey | Production widget no longer allows localhost — switch to test sitekey |
 | Local always fails verification after switching sitekey | Still using production secret — use the test secret too |
 | Local `action-mismatch` / Better Auth captcha fail with test keys | Test siteverify omits `action` — skip action only for the test secret |
@@ -65,7 +65,7 @@ Preferred order when changing both: land local test keys first, then trim the wi
 ## Repo map
 
 | Concern | Where |
-|---|---|
+| --- | --- |
 | Local vs prod hostname defaults + prod sitekey env | `packages/infra/alchemy.run.ts` |
 | Test/production key constants + hostname parse | `packages/env/src/turnstile.ts` |
 | Public sitekey (Astro env) | `apps/web/astro.config.mjs` → `PUBLIC_TURNSTILE_SITEKEY` |

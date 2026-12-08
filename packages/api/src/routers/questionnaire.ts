@@ -58,6 +58,7 @@ export const questionnaireRouter = {
           action: "questionnaire.submit",
           outcome: "honeypot",
         });
+
         return {
           recommendation: decoyRecommendation(),
           submitted: true as const,

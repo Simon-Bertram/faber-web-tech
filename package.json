@@ -1,15 +1,14 @@
 {
   "name": "faber-web",
   "private": true,
-  "type": "module",
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
+  "type": "module",
   "scripts": {
     "build": "turbo run build",
     "check": "ultracite check",
-    "check:classes": "biome check --only=lint/nursery/useSortedClasses apps packages",
     "check-types": "turbo run check-types",
     "db:generate": "turbo run db:generate -F @faber-web/db --",
     "deploy": "turbo run deploy -F @faber-web/infra --",
@@ -18,8 +17,6 @@
     "dev:server": "turbo run dev -F server --",
     "dev:web": "turbo run dev -F web --",
     "fix": "ultracite fix",
-    "fix:classes": "biome check --write --only=lint/nursery/useSortedClasses apps packages",
-    "format": "biome format --write .",
     "lint": "ultracite check"
   },
   "dependencies": {
@@ -28,13 +25,15 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.9",
+    "@astrojs/compiler-rs": "^0.5.3",
     "@cloudflare/workers-types": "catalog:",
     "@faber-web/config": "workspace:*",
     "@types/node": "catalog:",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.97.0",
     "turbo": "^2.11.14",
     "typescript": "catalog:",
-    "ultracite": "7.10.7"
+    "ultracite": "8.3.2"
   },
   "packageManager": "pnpm@11.25.0"
 }

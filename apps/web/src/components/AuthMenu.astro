@@ -1,6 +1,6 @@
 <div class="flex items-center gap-2" id="user-menu-container">
   <a
-    class="inline-flex items-center justify-center rounded px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-white bg-(--primary) transition-all hover:bg-(--primary-hover) hover:shadow-[0_2px_12px_var(--primary-glow)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)"
+    class="inline-flex items-center justify-center rounded bg-(--primary) px-3.5 py-1.5 text-xs font-semibold tracking-wider text-white uppercase transition-all hover:bg-(--primary-hover) hover:shadow-[0_2px_12px_var(--primary-glow)] focus-visible:ring-2 focus-visible:ring-(--primary) focus-visible:outline-none active:scale-[0.98]"
     href="/login"
     id="login-link"
   >
@@ -9,18 +9,18 @@
 
   <div class="hidden items-center gap-3" id="user-menu">
     <a
-      class="rounded border border-(--border-subtle) bg-(--bg-surface) px-3 py-1.5 text-xs font-medium text-(--text-secondary) transition-colors hover:border-(--border-hover) hover:text-(--text-primary) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)"
+      class="rounded border border-(--border-subtle) bg-(--bg-surface) px-3 py-1.5 text-xs font-medium text-(--text-secondary) transition-colors hover:border-(--border-hover) hover:text-(--text-primary) focus-visible:ring-2 focus-visible:ring-(--primary) focus-visible:outline-none"
       href="/dashboard"
       id="portal-link"
     >
       Portal
     </a>
     <span
-      class="hidden text-xs font-mono text-(--text-muted) sm:inline"
+      class="hidden font-mono text-xs text-(--text-muted) sm:inline"
       id="user-display"
     ></span>
     <button
-      class="rounded border border-(--border-subtle) bg-(--bg-surface) px-3 py-1.5 text-xs font-medium text-(--text-secondary) transition-colors hover:border-red-500/50 hover:text-red-500 hover:bg-red-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+      class="rounded border border-(--border-subtle) bg-(--bg-surface) px-3 py-1.5 text-xs font-medium text-(--text-secondary) transition-colors hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-500 focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:outline-none"
       id="signout-button"
       type="button"
     >
@@ -33,31 +33,38 @@
   import { authClient } from "../lib/auth-client";
   import { postAuthPath } from "../lib/portal-session";
 
-  const loginLink = document.getElementById("login-link");
-  const userMenu = document.getElementById("user-menu");
-  const userDisplay = document.getElementById("user-display");
-  const portalLink = document.getElementById(
-    "portal-link"
+  const loginLink = document.querySelector("#login-link");
+  const userMenu = document.querySelector("#user-menu");
+  const userDisplay = document.querySelector("#user-display");
+
+  const portalLink = document.querySelector(
+    "#portal-link"
   ) as HTMLAnchorElement | null;
-  const signOutButton = document.getElementById("signout-button");
+
+  const signOutButton = document.querySelector("#signout-button");
 
   async function checkSession() {
     try {
       const { data: session } = await authClient.getSession();
+
       if (session?.user) {
         loginLink?.classList.add("hidden");
         userMenu?.classList.remove("hidden");
         userMenu?.classList.add("flex");
+
         if (userDisplay) {
           userDisplay.textContent =
             session.user.name || session.user.email?.split("@")[0] || "User";
         }
+
         if (portalLink) {
           const userRecord = session.user as unknown as {
             role?: string;
           };
+
           const role =
             typeof userRecord.role === "string" ? userRecord.role : "user";
+
           portalLink.href = postAuthPath(role);
           portalLink.textContent = role === "admin" ? "Admin" : "Portal";
         }

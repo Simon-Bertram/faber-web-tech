@@ -10,18 +10,18 @@ import {
 ---
 
 <div class="mx-auto mt-10 w-full max-w-md p-6">
-  <h1
-    class="mb-2 text-center font-display font-bold text-3xl text-(--text-primary)"
-  >
+  <h1 class="mb-2 text-center font-display text-3xl font-bold text-(--text-primary)">
     Welcome back
   </h1>
-  <p class="mb-6 text-center text-(--text-secondary) text-sm">
+  <p class="mb-6 text-center text-sm text-(--text-secondary)">
     Sign in with a one-time code sent to your email.
   </p>
 
   <form class="space-y-4" id="otp-form">
     <div>
-      <label class={authLabelClass} for="email">Email</label>
+      <label class={authLabelClass} for="email">
+        Email
+      </label>
       <input
         autocomplete="email"
         class={authFieldClass}
@@ -30,11 +30,13 @@ import {
         placeholder="you@example.com"
         required
         type="email"
-      >
+      />
     </div>
 
     <div class="hidden" id="otp-step">
-      <label class={authLabelClass} for="otp">Email code</label>
+      <label class={authLabelClass} for="otp">
+        Email code
+      </label>
       <input
         aria-describedby="otp-hint"
         autocomplete="one-time-code"
@@ -45,8 +47,8 @@ import {
         name="otp"
         placeholder="123456"
         type="text"
-      >
-      <p class="mt-1.5 text-(--text-muted) text-xs" id="otp-hint">
+      />
+      <p class="mt-1.5 text-xs text-(--text-muted)" id="otp-hint">
         Enter the code from your email. Don’t see it? Check junk or spam.
       </p>
     </div>
@@ -54,24 +56,26 @@ import {
     <div id="otp-turnstile"></div>
 
     <p
-      class="hidden text-rose-600 text-sm dark:text-rose-400"
+      class="hidden text-sm text-rose-600 dark:text-rose-400"
       id="otp-error"
     ></p>
-    <p class="hidden text-(--text-secondary) text-sm" id="otp-status"></p>
+    <p class="hidden text-sm text-(--text-secondary)" id="otp-status"></p>
 
     <button class={authButtonClass} id="otp-submit" type="submit">
       Send code
     </button>
   </form>
 
-  <div class="mt-6 border-(--border-subtle) border-t pt-6">
+  <div class="mt-6 border-t border-(--border-subtle) pt-6">
     <button class={authSecondaryButtonClass} id="toggle-password" type="button">
       Sign in with password instead
     </button>
 
     <form class="mt-4 hidden space-y-4" id="password-form">
       <div>
-        <label class={authLabelClass} for="password-email">Email</label>
+        <label class={authLabelClass} for="password-email">
+          Email
+        </label>
         <input
           autocomplete="email"
           class={authFieldClass}
@@ -80,10 +84,12 @@ import {
           placeholder="you@example.com"
           required
           type="email"
-        >
+        />
       </div>
       <div>
-        <label class={authLabelClass} for="password">Password</label>
+        <label class={authLabelClass} for="password">
+          Password
+        </label>
         <input
           autocomplete="current-password"
           class={authFieldClass}
@@ -93,20 +99,22 @@ import {
           placeholder="••••••••"
           required
           type="password"
-        >
+        />
       </div>
       <div id="password-turnstile"></div>
       <p
-        class="hidden text-rose-600 text-sm dark:text-rose-400"
+        class="hidden text-sm text-rose-600 dark:text-rose-400"
         id="password-error"
       ></p>
-      <button class={authButtonClass} type="submit">Sign in</button>
+      <button class={authButtonClass} type="submit">
+        Sign in
+      </button>
     </form>
   </div>
 
   <div class="mt-4 text-center">
     <a
-      class="text-(--primary) text-sm hover:text-(--primary-hover)"
+      class="text-sm text-(--primary) hover:text-(--primary-hover)"
       href="/signup"
     >
       Need an account? Sign up
@@ -126,30 +134,40 @@ import {
 
   const OTP_LENGTH = 6;
 
-  const otpForm = document.getElementById("otp-form") as HTMLFormElement;
-  const passwordForm = document.getElementById(
-    "password-form"
+  const otpForm = document.querySelector("#otp-form") as HTMLFormElement;
+
+  const passwordForm = document.querySelector(
+    "#password-form"
   ) as HTMLFormElement;
-  const emailInput = document.getElementById("email") as HTMLInputElement;
-  const otpInput = document.getElementById("otp") as HTMLInputElement;
-  const otpStep = document.getElementById("otp-step") as HTMLDivElement;
-  const otpTurnstileContainer = document.getElementById(
-    "otp-turnstile"
+
+  const emailInput = document.querySelector("#email") as HTMLInputElement;
+  const otpInput = document.querySelector("#otp") as HTMLInputElement;
+  const otpStep = document.querySelector("#otp-step") as HTMLDivElement;
+
+  const otpTurnstileContainer = document.querySelector(
+    "#otp-turnstile"
   ) as HTMLDivElement;
-  const otpError = document.getElementById("otp-error") as HTMLParagraphElement;
-  const otpStatus = document.getElementById(
-    "otp-status"
+
+  const otpError = document.querySelector("#otp-error") as HTMLParagraphElement;
+
+  const otpStatus = document.querySelector(
+    "#otp-status"
   ) as HTMLParagraphElement;
-  const otpSubmit = document.getElementById("otp-submit") as HTMLButtonElement;
-  const togglePassword = document.getElementById(
-    "toggle-password"
+
+  const otpSubmit = document.querySelector("#otp-submit") as HTMLButtonElement;
+
+  const togglePassword = document.querySelector(
+    "#toggle-password"
   ) as HTMLButtonElement;
-  const passwordEmail = document.getElementById(
-    "password-email"
+
+  const passwordEmail = document.querySelector(
+    "#password-email"
   ) as HTMLInputElement;
-  const passwordInput = document.getElementById("password") as HTMLInputElement;
-  const passwordError = document.getElementById(
-    "password-error"
+
+  const passwordInput = document.querySelector("#password") as HTMLInputElement;
+
+  const passwordError = document.querySelector(
+    "#password-error"
   ) as HTMLParagraphElement;
 
   let otpSent = false;
@@ -163,6 +181,7 @@ import {
     "auth"
   ).then((widgetId) => {
     otpTurnstileWidgetId = widgetId;
+
     return widgetId;
   });
 
@@ -170,28 +189,36 @@ import {
     if (passwordTurnstileWidgetId !== undefined) {
       return passwordTurnstileWidgetId;
     }
+
     passwordTurnstileReady ??= renderTurnstileWidget(
       "#password-turnstile",
       "auth"
     ).then((widgetId) => {
       passwordTurnstileWidgetId = widgetId;
+
       return widgetId;
     });
+
     return await passwordTurnstileReady;
   }
 
   async function redirectAfterAuth() {
     try {
       const profile = await orpc.me.getProfile();
+
       const role =
         typeof profile.user.role === "string" ? profile.user.role : "user";
+
       const twoFactorEnabled = Boolean(
         (profile.user as { twoFactorEnabled?: boolean }).twoFactorEnabled
       );
+
       if (role === "admin" && !twoFactorEnabled) {
         window.location.href = "/admin/security/2fa";
+
         return;
       }
+
       window.location.href = postAuthPath(role);
     } catch {
       window.location.href = "/dashboard";
@@ -200,16 +227,19 @@ import {
 
   togglePassword.addEventListener("click", () => {
     passwordForm.classList.toggle("hidden");
+
     if (!passwordEmail.value) {
       passwordEmail.value = emailInput.value;
     }
+
     if (!passwordForm.classList.contains("hidden")) {
       void ensurePasswordTurnstile();
     }
   });
 
   otpInput.addEventListener("input", () => {
-    otpInput.value = otpInput.value.replace(/\D/g, "").slice(0, OTP_LENGTH);
+    otpInput.value = otpInput.value.replaceAll(/\D/gu, "").slice(0, OTP_LENGTH);
+
     if (otpSent && !isSubmitting && otpInput.value.length === OTP_LENGTH) {
       otpForm.requestSubmit();
     }
@@ -217,9 +247,11 @@ import {
 
   otpForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+
     if (isSubmitting) {
       return;
     }
+
     isSubmitting = true;
     otpError.classList.add("hidden");
     otpStatus.classList.add("hidden");
@@ -230,12 +262,15 @@ import {
         otpSubmit.textContent = "Sending...";
         const widgetId = await otpTurnstileReady;
         const captchaToken = getTurnstileResponse(widgetId);
+
         if (!captchaToken) {
           otpError.textContent =
             "Please complete the bot verification challenge.";
           otpError.classList.remove("hidden");
+
           return;
         }
+
         const { error } = await authClient.emailOtp.sendVerificationOtp(
           {
             email: emailInput.value,
@@ -247,13 +282,16 @@ import {
             },
           }
         );
+
         if (error) {
           otpError.textContent =
             error.message || "Could not send a code. Try again.";
           otpError.classList.remove("hidden");
           resetTurnstileWidget(otpTurnstileWidgetId);
+
           return;
         }
+
         otpSent = true;
         otpTurnstileContainer.classList.add("hidden");
         otpStep.classList.remove("hidden");
@@ -263,6 +301,7 @@ import {
           "If that email can sign in, we’ve sent a 6-digit code. If it doesn’t arrive shortly, check your junk or spam folder.";
         otpStatus.classList.remove("hidden");
         otpInput.focus();
+
         return;
       }
 
@@ -286,8 +325,10 @@ import {
               ctx.data.twoFactorRedirect
             ) {
               window.location.href = "/two-factor";
+
               return;
             }
+
             await redirectAfterAuth();
           },
         }
@@ -295,12 +336,14 @@ import {
     } catch {
       otpError.textContent = "An unexpected error occurred.";
       otpError.classList.remove("hidden");
+
       if (!otpSent) {
         resetTurnstileWidget(otpTurnstileWidgetId);
       }
     } finally {
       isSubmitting = false;
       otpSubmit.disabled = false;
+
       if (!otpSent) {
         otpSubmit.textContent = "Send code";
       } else if (otpSubmit.textContent === "Verifying...") {
@@ -312,21 +355,26 @@ import {
   passwordForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     passwordError.classList.add("hidden");
+
     const submitButton = passwordForm.querySelector(
       'button[type="submit"]'
     ) as HTMLButtonElement;
+
     submitButton.disabled = true;
     submitButton.textContent = "Signing in...";
 
     try {
       const widgetId = await ensurePasswordTurnstile();
       const captchaToken = getTurnstileResponse(widgetId);
+
       if (!captchaToken) {
         passwordError.textContent =
           "Please complete the bot verification challenge.";
         passwordError.classList.remove("hidden");
+
         return;
       }
+
       await authClient.signIn.email(
         {
           email: passwordEmail.value,
@@ -350,8 +398,10 @@ import {
               ctx.data.twoFactorRedirect
             ) {
               window.location.href = "/two-factor";
+
               return;
             }
+
             await redirectAfterAuth();
           },
         }

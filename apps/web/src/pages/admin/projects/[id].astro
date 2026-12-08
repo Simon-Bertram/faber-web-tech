@@ -6,6 +6,7 @@ const { id } = Astro.params;
 
 const fieldClass =
   "min-h-11 w-full rounded border border-(--border-subtle) bg-(--bg-canvas) px-4 py-2.5 text-(--text-primary) placeholder:text-(--text-muted) transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)";
+
 const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
 ---
 
@@ -14,18 +15,18 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
   <div class="space-y-10" data-project-id={id}>
     <div>
       <a
-        class="text-(--text-muted) text-sm hover:text-(--primary)"
+        class="text-sm text-(--text-muted) hover:text-(--primary)"
         href="/admin/projects"
       >
         ← All projects
       </a>
       <h1
-        class="mt-3 font-display font-bold text-3xl text-(--text-primary)"
+        class="mt-3 font-display text-3xl font-bold text-(--text-primary)"
         id="project-name"
       >
         Loading…
       </h1>
-      <p class="mt-1 text-(--text-secondary) text-sm" id="project-meta"></p>
+      <p class="mt-1 text-sm text-(--text-secondary)" id="project-meta"></p>
     </div>
 
     <div
@@ -35,11 +36,11 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
     >
       <p class="font-medium text-(--text-primary)" id="intake-banner-title"></p>
       <p
-        class="mt-1 text-(--text-secondary) text-sm"
+        class="mt-1 text-sm text-(--text-secondary)"
         id="intake-banner-detail"
       ></p>
       <a
-        class="mt-3 inline-flex min-h-11 items-center font-medium text-(--primary) text-sm hover:underline"
+        class="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-(--primary) hover:underline"
         href="#intake-checklist"
       >
         Go to intake checklist
@@ -49,11 +50,11 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
     <section class="scroll-mt-24 space-y-4" id="intake-checklist">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 class="font-display font-semibold text-(--text-primary) text-xl">
+          <h2 class="font-display text-xl font-semibold text-(--text-primary)">
             Intake checklist
           </h2>
           <p
-            class="mt-1 text-(--text-secondary) text-sm"
+            class="mt-1 text-sm text-(--text-secondary)"
             id="intake-progress"
           ></p>
         </div>
@@ -64,19 +65,19 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
         id="intake-template-form"
       >
         <div>
-          <label class={labelClass} for="intake-template">Apply template</label>
+          <label class={labelClass} for="intake-template">
+            Apply template
+          </label>
           <select class={fieldClass} id="intake-template" required>
             <option value="">Select template…</option>
           </select>
         </div>
-        <label
-          class="flex min-h-11 items-end gap-2 pb-2 text-(--text-primary) text-sm"
-        >
-          <input id="intake-replace-empty" type="checkbox">
+        <label class="flex min-h-11 items-end gap-2 pb-2 text-sm text-(--text-primary)">
+          <input id="intake-replace-empty" type="checkbox" />
           Replace missing-only
         </label>
         <button
-          class="inline-flex min-h-11 items-center justify-center self-end rounded bg-(--primary) px-4 py-2 font-semibold text-sm text-white hover:bg-(--primary-hover) disabled:opacity-50"
+          class="inline-flex min-h-11 items-center justify-center self-end rounded bg-(--primary) px-4 py-2 text-sm font-semibold text-white hover:bg-(--primary-hover) disabled:opacity-50"
           type="submit"
         >
           Apply
@@ -89,7 +90,7 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
 
     <section class="space-y-4">
       <div class="flex items-center justify-between gap-3">
-        <h2 class="font-display font-semibold text-(--text-primary) text-xl">
+        <h2 class="font-display text-xl font-semibold text-(--text-primary)">
           Milestones
         </h2>
       </div>
@@ -99,14 +100,14 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
           id="milestone-title"
           placeholder="Milestone title"
           required
-        >
+        />
         <select class={fieldClass} id="milestone-status">
           <option value="pending">Pending</option>
           <option value="in_progress">In progress</option>
           <option value="completed">Completed</option>
         </select>
         <button
-          class="inline-flex min-h-11 items-center justify-center rounded bg-(--primary) px-4 py-2 font-semibold text-sm text-white hover:bg-(--primary-hover) disabled:opacity-50"
+          class="inline-flex min-h-11 items-center justify-center rounded bg-(--primary) px-4 py-2 text-sm font-semibold text-white hover:bg-(--primary-hover) disabled:opacity-50"
           type="submit"
         >
           Add
@@ -116,16 +117,20 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
     </section>
 
     <section class="space-y-4">
-      <h2 class="font-display font-semibold text-(--text-primary) text-xl">
+      <h2 class="font-display text-xl font-semibold text-(--text-primary)">
         Requirements & specs
       </h2>
       <form class="space-y-3" id="requirement-form">
         <div>
-          <label class={labelClass} for="requirement-title">Title</label>
-          <input class={fieldClass} id="requirement-title" required>
+          <label class={labelClass} for="requirement-title">
+            Title
+          </label>
+          <input class={fieldClass} id="requirement-title" required />
         </div>
         <div>
-          <label class={labelClass} for="requirement-body">Body</label>
+          <label class={labelClass} for="requirement-body">
+            Body
+          </label>
           <textarea
             class={fieldClass}
             id="requirement-body"
@@ -134,7 +139,7 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
           ></textarea>
         </div>
         <button
-          class="inline-flex min-h-11 items-center justify-center rounded bg-(--primary) px-4 py-2 font-semibold text-sm text-white hover:bg-(--primary-hover) disabled:opacity-50"
+          class="inline-flex min-h-11 items-center justify-center rounded bg-(--primary) px-4 py-2 text-sm font-semibold text-white hover:bg-(--primary-hover) disabled:opacity-50"
           type="submit"
         >
           Add requirement
@@ -143,7 +148,7 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
       <div class="space-y-3" id="requirement-list"></div>
     </section>
 
-    <p class="text-(--text-muted) text-sm" id="detail-status"></p>
+    <p class="text-sm text-(--text-muted)" id="detail-status"></p>
   </div>
 </PortalLayout>
 
@@ -160,13 +165,17 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
   import { orpc } from "../../../lib/orpc";
 
   const root = document.querySelector("[data-project-id]");
+
   if (!(root instanceof HTMLElement && root.dataset.projectId)) {
     throw new Error("Missing project root");
   }
+
   const { projectId } = root.dataset;
+
   if (!projectId) {
     throw new Error("Missing project id");
   }
+
   const nameEl = getById("project-name");
   const metaEl = getById("project-meta");
   const milestoneList = getById("milestone-list");
@@ -204,6 +213,7 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
 
   async function loadTemplates() {
     const templates = await orpc.admin.intake.listTemplates();
+
     for (const template of templates) {
       const option = document.createElement("option");
       option.value = template.id;
@@ -232,16 +242,18 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
     for (const select of milestoneList.querySelectorAll("select")) {
       select.addEventListener("change", (event) => {
         const { target } = event;
+
         if (!(target instanceof HTMLSelectElement)) {
           return;
         }
+
         const { milestoneId } = target.dataset;
         orpc.admin.milestones
           .updateStatus({
             id: milestoneId ?? "",
             status: target.value as "pending" | "in_progress" | "completed",
           })
-          .catch(() => undefined);
+          .catch(() => {});
       });
     }
 
@@ -252,20 +264,23 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
         if (!(button instanceof HTMLButtonElement)) {
           return;
         }
+
         const id = button.dataset.removeMilestone ?? "";
         orpc.admin.milestones
           .remove({ id })
           .then(loadMilestones)
-          .catch(() => undefined);
+          .catch(() => {});
       });
     }
   }
 
   async function loadMilestones() {
     const milestones = await orpc.admin.milestones.list({ projectId });
+
     if (milestones.length === 0) {
       milestoneList.innerHTML =
         '<li class="text-(--text-muted) text-sm">No milestones yet.</li>';
+
       return;
     }
 
@@ -297,20 +312,23 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
         if (!(button instanceof HTMLButtonElement)) {
           return;
         }
+
         const id = button.dataset.removeRequirement ?? "";
         orpc.admin.requirements
           .remove({ id })
           .then(loadRequirements)
-          .catch(() => undefined);
+          .catch(() => {});
       });
     }
   }
 
   async function loadRequirements() {
     const requirements = await orpc.admin.requirements.list({ projectId });
+
     if (requirements.length === 0) {
       requirementList.innerHTML =
         '<p class="text-(--text-muted) text-sm">No requirements yet.</p>';
+
       return;
     }
 
@@ -333,9 +351,11 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
   templateForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const templateId = templateSelect.value as "brochure" | "web_app" | "seo";
+
     if (!templateId) {
       return;
     }
+
     orpc.admin.intake
       .applyTemplate({
         projectId,
@@ -366,7 +386,7 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
         milestoneForm.reset();
         await loadMilestones();
       })
-      .catch(() => undefined);
+      .catch(() => {});
   });
 
   requirementForm.addEventListener("submit", (event) => {
@@ -379,7 +399,7 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
         requirementForm.reset();
         await loadRequirements();
       })
-      .catch(() => undefined);
+      .catch(() => {});
   });
 
   Promise.all([

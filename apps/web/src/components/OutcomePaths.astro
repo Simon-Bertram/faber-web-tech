@@ -58,17 +58,15 @@ const outcomes: OutcomePath[] = [
 
 <section
   aria-labelledby="outcomes-heading"
-  class="border-(--border-subtle) border-b bg-(--bg-canvas) py-16 transition-colors md:py-24"
+  class="border-b border-(--border-subtle) bg-(--bg-canvas) py-16 transition-colors md:py-24"
 >
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="mx-auto mb-12 max-w-3xl text-center">
-      <span
-        class="mb-3 inline-block rounded-full border border-(--primary)/30 bg-(--primary-container) px-3.5 py-1 font-mono font-semibold text-(--primary) text-xs uppercase tracking-widest"
-      >
+      <span class="mb-3 inline-block rounded-full border border-(--primary)/30 bg-(--primary-container) px-3.5 py-1 font-mono text-xs font-semibold tracking-widest text-(--primary) uppercase">
         Choose Your Outcome
       </span>
       <h2
-        class="font-extrabold text-3xl text-(--text-primary) tracking-tight sm:text-4xl"
+        class="text-3xl font-extrabold tracking-tight text-(--text-primary) sm:text-4xl"
         id="outcomes-heading"
       >
         Where is your business leaking margin?
@@ -77,81 +75,81 @@ const outcomes: OutcomePath[] = [
 
     <div class="grid gap-6 lg:grid-cols-3">
       {outcomes.map((outcome) => {
-          const styles = accentStyles[outcome.accent];
-          const isEfficiency = outcome.accent === "tertiary";
+        const styles = accentStyles[outcome.accent];
+        const isEfficiency = outcome.accent === "tertiary";
 
-          if (isEfficiency) {
-            return (
-              <article
-                class={`flex h-full flex-col rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-6 shadow-sm transition-all ${styles.hoverBorder} hover:shadow-md sm:p-7`}
-              >
-                <span
-                  class={`mb-4 inline-flex w-fit rounded-full px-2.5 py-0.5 font-mono font-semibold text-xs uppercase tracking-wider ${styles.badgeBg} ${styles.text}`}
-                >
-                  {outcome.tag}
-                </span>
-                <h3 class="mb-3 font-bold text-(--text-primary) text-xl leading-snug tracking-tight">
-                  {outcome.problem}
-                </h3>
-                <p class="mb-6 flex-1 text-(--text-secondary) text-sm leading-relaxed">
-                  {outcome.copy}
-                </p>
-                <div class="space-y-3">
-                  <a
-                    class={`inline-flex items-center gap-1.5 font-semibold text-sm uppercase tracking-wider ${styles.text} hover:underline focus-visible:outline-none focus-visible:ring-(--primary) focus-visible:ring-2`}
-                    href={outcome.href}
-                  >
-                    {outcome.linkLabel}
-                    <ChevronRightIcon
-                      aria-hidden="true"
-                      class="h-4 w-4"
-                      role="img"
-                    />
-                  </a>
-                  <p class="text-(--text-muted) text-sm leading-snug">
-                    Or unlock a free first-step plan in about a minute —{" "}
-                    <a
-                      class={`${styles.text} font-semibold underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-(--primary) focus-visible:ring-2`}
-                      href="/boost"
-                    >
-                      AI Business Booster
-                    </a>
-                    .
-                  </p>
-                </div>
-              </article>
-            );
-          }
-
+        if (isEfficiency) {
           return (
-            <a
-              class={`group flex h-full flex-col rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-6 shadow-sm transition-all ${styles.hoverBorder} hover:shadow-md focus-visible:outline-none focus-visible:ring-(--primary) focus-visible:ring-2 sm:p-7`}
-              href={outcome.href}
+            <article
+              class={`flex h-full flex-col rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-6 shadow-sm transition-all ${styles.hoverBorder} hover:shadow-md sm:p-7`}
             >
               <span
-                class={`mb-4 inline-flex w-fit rounded-full px-2.5 py-0.5 font-mono font-semibold text-xs uppercase tracking-wider ${styles.badgeBg} ${styles.text}`}
+                class={`mb-4 inline-flex w-fit rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tracking-wider uppercase ${styles.badgeBg} ${styles.text}`}
               >
                 {outcome.tag}
               </span>
-              <h3 class="mb-3 font-bold text-(--text-primary) text-xl leading-snug tracking-tight">
+              <h3 class="mb-3 text-xl leading-snug font-bold tracking-tight text-(--text-primary)">
                 {outcome.problem}
               </h3>
-              <p class="mb-6 flex-1 text-(--text-secondary) text-sm leading-relaxed">
+              <p class="mb-6 flex-1 text-sm leading-relaxed text-(--text-secondary)">
                 {outcome.copy}
               </p>
-              <span
-                class={`inline-flex items-center gap-1.5 font-semibold text-sm uppercase tracking-wider ${styles.text} group-hover:underline`}
-              >
-                {outcome.linkLabel}
-                <ChevronRightIcon
-                  aria-hidden="true"
-                  class="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                  role="img"
-                />
-              </span>
-            </a>
+              <div class="space-y-3">
+                <a
+                  class={`inline-flex items-center gap-1.5 text-sm font-semibold tracking-wider uppercase ${styles.text} hover:underline focus-visible:ring-2 focus-visible:ring-(--primary) focus-visible:outline-none`}
+                  href={outcome.href}
+                >
+                  {outcome.linkLabel}
+                  <ChevronRightIcon
+                    aria-hidden="true"
+                    class="h-4 w-4"
+                    role="img"
+                  />
+                </a>
+                <p class="text-sm leading-snug text-(--text-muted)">
+                  Or unlock a free first-step plan in about a minute —{" "}
+                  <a
+                    class={`${styles.text} font-semibold underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-(--primary) focus-visible:outline-none`}
+                    href="/boost"
+                  >
+                    AI Business Booster
+                  </a>
+                  .
+                </p>
+              </div>
+            </article>
           );
-        })}
+        }
+
+        return (
+          <a
+            class={`group flex h-full flex-col rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-6 shadow-sm transition-all ${styles.hoverBorder} hover:shadow-md focus-visible:ring-2 focus-visible:ring-(--primary) focus-visible:outline-none sm:p-7`}
+            href={outcome.href}
+          >
+            <span
+              class={`mb-4 inline-flex w-fit rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tracking-wider uppercase ${styles.badgeBg} ${styles.text}`}
+            >
+              {outcome.tag}
+            </span>
+            <h3 class="mb-3 text-xl leading-snug font-bold tracking-tight text-(--text-primary)">
+              {outcome.problem}
+            </h3>
+            <p class="mb-6 flex-1 text-sm leading-relaxed text-(--text-secondary)">
+              {outcome.copy}
+            </p>
+            <span
+              class={`inline-flex items-center gap-1.5 text-sm font-semibold tracking-wider uppercase ${styles.text} group-hover:underline`}
+            >
+              {outcome.linkLabel}
+              <ChevronRightIcon
+                aria-hidden="true"
+                class="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                role="img"
+              />
+            </span>
+          </a>
+        );
+      })}
     </div>
   </div>
 </section>

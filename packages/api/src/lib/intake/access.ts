@@ -23,6 +23,7 @@ export async function assertProjectAccess(
 ) {
   if (isAdmin) {
     await assertProjectExists(db, projectId);
+
     return;
   }
 

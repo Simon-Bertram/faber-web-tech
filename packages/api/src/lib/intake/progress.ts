@@ -24,6 +24,7 @@ function asStatus(value: string): IntakeStatus | null {
   ) {
     return value;
   }
+
   return null;
 }
 
@@ -38,6 +39,7 @@ export function computeIntakeProgress(
 
   for (const item of required) {
     const status = asStatus(item.status);
+
     if (!status) {
       awaitingClient += 1;
       continue;

@@ -14,8 +14,8 @@ The drain pipeline wraps any adapter to add batching, retry with backoff, and bu
 ```typescript
 // server/plugins/evlog-drain.ts
 import type { DrainContext } from "evlog";
-import { createDrainPipeline } from "evlog/pipeline";
 import { createAxiomDrain } from "evlog/axiom";
+import { createDrainPipeline } from "evlog/pipeline";
 
 export default defineNitroPlugin((nitroApp) => {
   const pipeline = createDrainPipeline<DrainContext>();
@@ -63,11 +63,11 @@ const pipeline = createDrainPipeline<DrainContext>({
 
 ## Backoff Strategies
 
-| Strategy      | Delay Pattern     | Best For                                          |
-| ------------- | ----------------- | ------------------------------------------------- |
+| Strategy | Delay Pattern | Best For |
+| --- | --- | --- |
 | `exponential` | 1s, 2s, 4s, 8s... | Default. Transient failures needing recovery time |
-| `linear`      | 1s, 2s, 3s, 4s... | Predictable delay growth                          |
-| `fixed`       | 1s, 1s, 1s, 1s... | Rate-limited APIs with known cooldown             |
+| `linear` | 1s, 2s, 3s, 4s... | Predictable delay growth |
+| `fixed` | 1s, 1s, 1s, 1s... | Rate-limited APIs with known cooldown |
 
 ## Returned Drain Function API
 

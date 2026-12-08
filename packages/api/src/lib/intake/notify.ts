@@ -1,9 +1,9 @@
-import { waitUntil } from "cloudflare:workers";
 import type { Db } from "@faber-web/db";
 import { user } from "@faber-web/db/schema/auth";
 import { project, projectAccess } from "@faber-web/db/schema/portal";
 import { parseAdminEmails } from "@faber-web/env/admin";
 import { parseAllowedCorsOrigins } from "@faber-web/env/cors";
+import { waitUntil } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 
 const FROM_EMAIL = "contact@faberwebtech.com";
@@ -90,6 +90,7 @@ async function projectName(db: Db, projectId: string): Promise<string> {
     .from(project)
     .where(eq(project.id, projectId))
     .limit(1);
+
   return row?.name ?? "Project";
 }
 
@@ -116,6 +117,7 @@ export function scheduleIntakeNotification(params: {
   waitUntil(
     (async () => {
       const name = await projectName(params.db, params.projectId);
+
       const message = buildMessage({
         comment: params.comment,
         corsOrigin: params.corsOrigin,

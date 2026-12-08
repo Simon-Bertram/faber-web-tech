@@ -30,6 +30,7 @@ export async function listIntakeForProject(db: Db, projectId: string) {
     .orderBy(asc(intakeAsset.createdAt));
 
   const assetsByItem = new Map<string, typeof assets>();
+
   for (const asset of assets) {
     const list = assetsByItem.get(asset.intakeItemId) ?? [];
     list.push(asset);

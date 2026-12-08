@@ -12,18 +12,18 @@ const { id } = Astro.params;
   <div class="space-y-8" data-project-id={id}>
     <div>
       <a
-        class="text-(--text-muted) text-sm hover:text-(--primary)"
+        class="text-sm text-(--text-muted) hover:text-(--primary)"
         href="/dashboard"
       >
         ← Back to projects
       </a>
       <h1
-        class="mt-3 font-display font-bold text-3xl text-(--text-primary)"
+        class="mt-3 font-display text-3xl font-bold text-(--text-primary)"
         id="project-name"
       >
         Loading…
       </h1>
-      <p class="mt-1 text-(--text-secondary) text-sm" id="project-meta"></p>
+      <p class="mt-1 text-sm text-(--text-secondary)" id="project-meta"></p>
     </div>
 
     <div
@@ -33,11 +33,11 @@ const { id } = Astro.params;
     >
       <p class="font-medium text-(--text-primary)" id="intake-banner-title"></p>
       <p
-        class="mt-1 text-(--text-secondary) text-sm"
+        class="mt-1 text-sm text-(--text-secondary)"
         id="intake-banner-detail"
       ></p>
       <a
-        class="mt-3 inline-flex min-h-11 items-center font-medium text-(--primary) text-sm hover:underline"
+        class="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-(--primary) hover:underline"
         href="#intake-checklist"
         id="intake-banner-jump"
       >
@@ -48,51 +48,49 @@ const { id } = Astro.params;
     <section class="scroll-mt-24 space-y-4" id="intake-checklist">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 class="font-display font-semibold text-(--text-primary) text-xl">
+          <h2 class="font-display text-xl font-semibold text-(--text-primary)">
             Intake checklist
           </h2>
           <p
-            class="mt-1 text-(--text-secondary) text-sm"
+            class="mt-1 text-sm text-(--text-secondary)"
             id="intake-progress"
           ></p>
         </div>
       </div>
       <div aria-live="polite" class="sr-only" id="intake-live"></div>
       <div class="space-y-4" id="intake-list"></div>
-      <p class="text-(--text-muted) text-sm" id="intake-next">
+      <p class="text-sm text-(--text-muted)" id="intake-next">
         Once all required items are accepted, we'll lock in your build kickoff
         date.
       </p>
     </section>
 
     <section class="space-y-3">
-      <h2 class="font-display font-semibold text-(--text-primary) text-xl">
+      <h2 class="font-display text-xl font-semibold text-(--text-primary)">
         Progress
       </h2>
-      <div
-        class="rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-5"
-      >
+      <div class="rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-5">
         <div class="flex flex-wrap gap-4 text-sm">
           <p>
             <span class="text-(--text-muted)">Completed</span>
             <span
               class="ml-2 font-mono text-(--text-primary)"
               id="progress-completed"
-              >—</span
             >
+              —
+            </span>
           </p>
           <p>
             <span class="text-(--text-muted)">Remaining</span>
             <span
               class="ml-2 font-mono text-(--text-primary)"
               id="progress-pending"
-              >—</span
             >
+              —
+            </span>
           </p>
         </div>
-        <div
-          class="mt-4 h-2 overflow-hidden rounded-full bg-(--bg-surface-elevated)"
-        >
+        <div class="mt-4 h-2 overflow-hidden rounded-full bg-(--bg-surface-elevated)">
           <div
             class="h-full rounded-full bg-(--primary) transition-all"
             id="progress-bar"
@@ -104,13 +102,13 @@ const { id } = Astro.params;
     </section>
 
     <section class="space-y-3">
-      <h2 class="font-display font-semibold text-(--text-primary) text-xl">
+      <h2 class="font-display text-xl font-semibold text-(--text-primary)">
         Requirements & specs
       </h2>
       <div class="space-y-3" id="requirement-list"></div>
     </section>
 
-    <p class="text-(--text-muted) text-sm" id="detail-status"></p>
+    <p class="text-sm text-(--text-muted)" id="detail-status"></p>
   </div>
 </PortalLayout>
 
@@ -121,13 +119,17 @@ const { id } = Astro.params;
   import { orpc } from "../../../lib/orpc";
 
   const root = document.querySelector("[data-project-id]");
+
   if (!(root instanceof HTMLElement && root.dataset.projectId)) {
     throw new Error("Missing project root");
   }
+
   const { projectId } = root.dataset;
+
   if (!projectId) {
     throw new Error("Missing project id");
   }
+
   const nameEl = getById("project-name");
   const metaEl = getById("project-meta");
   const completedEl = getById("progress-completed");
@@ -171,12 +173,14 @@ const { id } = Astro.params;
       metaEl.textContent = `${detail.clientName} · ${projectStatusLabel(detail.status)}`;
       completedEl.textContent = String(detail.progress.completed);
       pendingEl.textContent = String(detail.progress.pending);
+
       const pct =
         detail.progress.total === 0
           ? 0
           : Math.round(
               (detail.progress.completed / detail.progress.total) * 100
             );
+
       barEl.style.width = `${pct}%`;
 
       milestonesEl.innerHTML =
@@ -223,5 +227,5 @@ const { id } = Astro.params;
     }
   }
 
-  init().catch(() => undefined);
+  init().catch(() => {});
 </script>

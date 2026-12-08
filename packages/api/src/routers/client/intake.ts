@@ -8,10 +8,10 @@ import { newId } from "../../lib/ids";
 import { assertProjectAccess } from "../../lib/intake/access";
 import {
   CLIENT_EDITABLE_STATUSES,
-  type IntakeStatus,
   isAllowedContentType,
   MAX_INTAKE_ASSET_BYTES,
 } from "../../lib/intake/constants";
+import type { IntakeStatus } from "../../lib/intake/constants";
 import { scheduleIntakeNotification } from "../../lib/intake/notify";
 import { listIntakeForProject } from "../../lib/intake/queries";
 import {
@@ -19,15 +19,18 @@ import {
   mintIntakeSignedToken,
 } from "../../lib/intake/signed-url";
 
-const SECRET_LIKE_TOKEN = /^[A-Za-z0-9+/=_-]+$/;
+const SECRET_LIKE_TOKEN = /^[A-Za-z0-9+/=_-]+$/u;
 
 function looksLikePasswordDump(value: string): boolean {
   const lowered = value.toLowerCase();
+
   if (lowered.includes("password:")) {
     return true;
   }
+
   // Reject very short high-entropy single tokens that look like pasted secrets.
   const trimmed = value.trim();
+
   if (
     trimmed.length >= 8 &&
     trimmed.length <= 64 &&
@@ -38,6 +41,7 @@ function looksLikePasswordDump(value: string): boolean {
   ) {
     return true;
   }
+
   return false;
 }
 
@@ -90,6 +94,7 @@ export const clientIntakeRouter = {
     .handler(async ({ context, input }) => {
       const userId = context.session.user.id;
       const isAdmin = context.session.user.role === "admin";
+
       const item = await loadEditableItem(
         context.db,
         input.intakeItemId,
@@ -110,6 +115,7 @@ export const clientIntakeRouter = {
       }
 
       const expectedPrefix = `projects/${item.projectId}/intake/${item.id}/`;
+
       if (
         !(
           input.objectKey.startsWith(expectedPrefix) &&
@@ -122,6 +128,7 @@ export const clientIntakeRouter = {
       }
 
       const object = await context.bindings.INTAKE_ASSETS.head(input.objectKey);
+
       if (!object) {
         throw new ORPCError("BAD_REQUEST", {
           message: "Upload not found in storage. Try uploading again.",
@@ -270,6 +277,7 @@ export const clientIntakeRouter = {
       const userId = context.session.user.id;
       const isAdmin = context.session.user.role === "admin";
       await assertProjectAccess(context.db, input.projectId, userId, isAdmin);
+
       return listIntakeForProject(context.db, input.projectId);
     }),
 
@@ -285,6 +293,7 @@ export const clientIntakeRouter = {
     .handler(async ({ context, input }) => {
       const userId = context.session.user.id;
       const isAdmin = context.session.user.role === "admin";
+
       const item = await loadEditableItem(
         context.db,
         input.intakeItemId,
@@ -306,6 +315,7 @@ export const clientIntakeRouter = {
 
       const assetId = newId();
       const objectKey = `projects/${item.projectId}/intake/${item.id}/${assetId}`;
+
       const { expiresAt, token } = await mintIntakeSignedToken(
         context.bindings.BETTER_AUTH_SECRET,
         {
@@ -338,6 +348,7 @@ export const clientIntakeRouter = {
     .handler(async ({ context, input }) => {
       const userId = context.session.user.id;
       const isAdmin = context.session.user.role === "admin";
+
       const item = await loadEditableItem(
         context.db,
         input.id,
@@ -384,9 +395,12 @@ export const clientIntakeRouter = {
         textValue: z.string().trim().max(20_000).optional(),
       })
     )
+    // Intake submit branches on kind/validation paths; keep as one handler.
+    // oxlint-disable-next-line eslint/complexity -- intentional multi-kind submit flow
     .handler(async ({ context, input }) => {
       const userId = context.session.user.id;
       const isAdmin = context.session.user.role === "admin";
+
       const item = await loadEditableItem(
         context.db,
         input.id,
@@ -419,12 +433,14 @@ export const clientIntakeRouter = {
         const note = input.textValue?.trim() ?? "";
         const link = input.linkUrl;
         const shared = input.sharedViaPasswordManager === true;
+
         if (!(note || link || shared)) {
           throw new ORPCError("BAD_REQUEST", {
             message:
               "Provide a short note, a link, or confirm shared via password manager",
           });
         }
+
         if (note && looksLikePasswordDump(note)) {
           throw new ORPCError("BAD_REQUEST", {
             message:

@@ -3,7 +3,7 @@
   "hooks": {
     "afterFileEdit": [
       {
-        "command": ".cursor/hooks/after-edit-ultracite.sh",
+        "command": "pnpm exec ultracite fix --hook",
         "timeout": 30
       }
     ],

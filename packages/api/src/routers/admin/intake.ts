@@ -6,11 +6,8 @@ import { z } from "zod";
 import { adminProcedure } from "../../index";
 import { newId } from "../../lib/ids";
 import { assertProjectExists } from "../../lib/intake/access";
-import {
-  INTAKE_KINDS,
-  INTAKE_TEMPLATE_IDS,
-  type IntakeStatus,
-} from "../../lib/intake/constants";
+import { INTAKE_KINDS, INTAKE_TEMPLATE_IDS } from "../../lib/intake/constants";
+import type { IntakeStatus } from "../../lib/intake/constants";
 import { scheduleIntakeNotification } from "../../lib/intake/notify";
 import { listIntakeForProject } from "../../lib/intake/queries";
 import { INTAKE_TEMPLATES } from "../../lib/intake/templates";
@@ -92,12 +89,14 @@ export const adminIntakeRouter = {
 
       if (existing.length > 0) {
         const hasProgress = existing.some((item) => item.status !== "missing");
+
         if (hasProgress) {
           throw new ORPCError("BAD_REQUEST", {
             message:
               "This project already has intake submissions. Clear or finish them before applying a template.",
           });
         }
+
         if (!input.replaceEmptyOnly) {
           throw new ORPCError("BAD_REQUEST", {
             message:
@@ -111,6 +110,7 @@ export const adminIntakeRouter = {
       }
 
       const template = INTAKE_TEMPLATES[input.templateId];
+
       const rows = template.items.map((item) => ({
         helperText: item.helperText,
         id: newId(),
@@ -164,6 +164,7 @@ export const adminIntakeRouter = {
     .input(z.object({ projectId: z.string().min(1) }))
     .handler(async ({ context, input }) => {
       await assertProjectExists(context.db, input.projectId);
+
       return listIntakeForProject(context.db, input.projectId);
     }),
 

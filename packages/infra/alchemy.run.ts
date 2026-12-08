@@ -14,16 +14,21 @@ import { getOrUndefined } from "effect/Option";
 import * as Redacted from "effect/Redacted";
 
 config({ path: "./.env" });
+
 config({ path: "../../apps/web/.env" });
+
 config({ path: "../../apps/server/.env" });
 
 const LOCAL_DEV_WEB_ORIGIN = "http://localhost:4321";
+
 // Test siteverify always returns example.com — not localhost.
 const LOCAL_TURNSTILE_HOSTNAMES = TURNSTILE_TEST_SITEVERIFY_HOSTNAME;
 const PRODUCTION_SITE_DOMAINS = ["faberwebtech.com", "www.faberwebtech.com"];
+
 const PRODUCTION_SITE_ORIGINS = PRODUCTION_SITE_DOMAINS.map(
   (domain) => `https://${domain}`
 ).join(",");
+
 const PRODUCTION_TURNSTILE_HOSTNAMES = PRODUCTION_SITE_DOMAINS.join(",");
 
 export const db = Cloudflare.D1.Database("database", {
@@ -129,13 +134,16 @@ export default Alchemy.Stack(
     providers: Cloudflare.providers(),
     state: Alchemy.localState(),
   },
-  Effect.gen(function* () {
+  Effect.gen(function* stack() {
     const { stage } = yield* Alchemy.Stack;
     const isProduction = stage === "production";
+
     const productionServerName = isProduction
       ? { name: "faber-web-server" }
       : {};
+
     const productionWebName = isProduction ? { name: "faber-web-node" } : {};
+
     const productionSiteDomain = isProduction
       ? {
           domain: {
@@ -151,10 +159,12 @@ export default Alchemy.Stack(
     const configuredCorsOrigin = getOrUndefined(
       yield* Config.option(Config.String("CORS_ORIGIN"))
     );
+
     const corsOriginOverride =
       configuredCorsOrigin === undefined
         ? undefined
         : parseAllowedCorsOrigin(configuredCorsOrigin);
+
     const httpsCorsOriginOverride =
       corsOriginOverride === undefined ||
       !corsOriginOverride.startsWith("https:")
@@ -174,6 +184,7 @@ export default Alchemy.Stack(
         isProduction
       ),
     });
+
     const webWorker = yield* Cloudflare.Website.Astro("web", {
       ...productionWebName,
       ...productionSiteDomain,

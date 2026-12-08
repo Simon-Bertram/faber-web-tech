@@ -9,7 +9,7 @@ import {
   manualTaskOptions,
   softwareUsedOptions,
 } from "@faber-web/api/lib/questionnaire/plan";
-import gsap from "gsap";
+import { gsap } from "gsap";
 
 import { orpc } from "./orpc";
 import {
@@ -59,7 +59,9 @@ function isOrpcMessage(error: unknown): string | undefined {
   if (typeof error !== "object" || error === null || !("message" in error)) {
     return;
   }
+
   const { message } = error;
+
   return typeof message === "string" && message.length > 0
     ? message
     : undefined;
@@ -69,39 +71,51 @@ function readUi(root: HTMLElement): BoosterUi | null {
   const progressFill = asEl<HTMLElement>(
     root.querySelector("[data-booster-progress-fill]")
   );
+
   const progressLabel = asEl<HTMLElement>(
     root.querySelector("[data-booster-progress-label]")
   );
+
   const stepStatus = asEl<HTMLElement>(
     root.querySelector("[data-booster-status]")
   );
+
   const resultPanel = asEl<HTMLElement>(
     root.querySelector("[data-booster-result]")
   );
+
   const resultHeadline = asEl<HTMLElement>(
     root.querySelector("[data-booster-result-headline]")
   );
+
   const resultBody = asEl<HTMLElement>(
     root.querySelector("[data-booster-result-body]")
   );
+
   const resultCta = asEl<HTMLAnchorElement>(
     root.querySelector("[data-booster-result-cta]")
   );
+
   const formError = asEl<HTMLElement>(
     root.querySelector("[data-booster-form-error]")
   );
+
   const emailInput = asEl<HTMLInputElement>(
     root.querySelector("[data-booster-email]")
   );
+
   const honeypotInput = asEl<HTMLInputElement>(
     root.querySelector("[data-booster-honeypot]")
   );
+
   const submitButton = asEl<HTMLButtonElement>(
     root.querySelector("[data-booster-submit]")
   );
+
   const backButton = asEl<HTMLButtonElement>(
     root.querySelector("[data-booster-back]")
   );
+
   const form = asEl<HTMLFormElement>(root.querySelector("[data-booster-form]"));
 
   if (
@@ -143,14 +157,16 @@ function readUi(root: HTMLElement): BoosterUi | null {
 
 export function initAiBoosterQuestionnaire(root: HTMLElement): void {
   const ui = readUi(root);
+
   if (!ui) {
     return;
   }
+
   bindAiBoosterQuestionnaire(ui, root);
 }
 
 function bindAiBoosterQuestionnaire(ui: BoosterUi, root: HTMLElement): void {
-  const panels = Array.from(root.querySelectorAll("[data-booster-step]"))
+  const panels = [...root.querySelectorAll("[data-booster-step]")]
     .map((panel) => asEl<HTMLElement>(panel))
     .filter((panel): panel is HTMLElement => panel !== null);
 
@@ -174,12 +190,15 @@ function bindAiBoosterQuestionnaire(ui: BoosterUi, root: HTMLElement): void {
 
   for (const panel of panels) {
     const stepNumber = Number(panel.dataset.boosterStep);
+
     if (stepNumber !== 1 && stepNumber !== 2 && stepNumber !== 3) {
       continue;
     }
+
     const list = asEl<HTMLElement>(
       panel.querySelector("[data-booster-options]")
     );
+
     if (!list) {
       continue;
     }
@@ -196,6 +215,7 @@ function bindAiBoosterQuestionnaire(ui: BoosterUi, root: HTMLElement): void {
       button.addEventListener("click", () => {
         selectOption(stepNumber, option.id);
       });
+      // Workers HTMLRewriter Element merges into DOM Element and shadows append().
       list.appendChild(button);
     }
   }
@@ -210,6 +230,7 @@ function bindAiBoosterQuestionnaire(ui: BoosterUi, root: HTMLElement): void {
         scaleX: ratio,
         transformOrigin: "left center",
       });
+
       return;
     }
 
@@ -235,6 +256,7 @@ function bindAiBoosterQuestionnaire(ui: BoosterUi, root: HTMLElement): void {
     if (nextStep === 4) {
       ensureTurnstile();
       ui.emailInput.focus();
+
       return;
     }
 
@@ -247,6 +269,7 @@ function bindAiBoosterQuestionnaire(ui: BoosterUi, root: HTMLElement): void {
   function showPanel(nextStep: Step, direction: 1 | -1): void {
     const current = panelFor(step);
     const next = panelFor(nextStep);
+
     if (!(current && next) || nextStep === step) {
       return;
     }
@@ -259,6 +282,7 @@ function bindAiBoosterQuestionnaire(ui: BoosterUi, root: HTMLElement): void {
       next.classList.remove("hidden");
       next.setAttribute("aria-hidden", "false");
       activatePanel(nextStep);
+
       return;
     }
 
@@ -295,6 +319,7 @@ function bindAiBoosterQuestionnaire(ui: BoosterUi, root: HTMLElement): void {
 
   function selectOption(stepNumber: 1 | 2 | 3, optionId: string): void {
     const panel = panelFor(stepNumber);
+
     if (!panel) {
       return;
     }
@@ -303,9 +328,11 @@ function bindAiBoosterQuestionnaire(ui: BoosterUi, root: HTMLElement): void {
       "[data-booster-options] button"
     )) {
       const optionButton = asEl<HTMLButtonElement>(button);
+
       if (!optionButton) {
         continue;
       }
+
       optionButton.setAttribute(
         "aria-checked",
         optionButton.dataset.optionId === optionId ? "true" : "false"
@@ -315,13 +342,17 @@ function bindAiBoosterQuestionnaire(ui: BoosterUi, root: HTMLElement): void {
     if (stepNumber === 1) {
       answers.bottleneck = optionId as Bottleneck;
       showPanel(2, 1);
+
       return;
     }
+
     if (stepNumber === 2) {
       answers.manualTask = optionId as ManualTask;
       showPanel(3, 1);
+
       return;
     }
+
     answers.softwareUsed = optionId as SoftwareUsed;
     showPanel(4, 1);
   }
@@ -332,6 +363,7 @@ function bindAiBoosterQuestionnaire(ui: BoosterUi, root: HTMLElement): void {
       TURNSTILE_ACTION
     ).then((widgetId) => {
       turnstileWidgetId = widgetId;
+
       return widgetId;
     });
   }
@@ -341,6 +373,7 @@ function bindAiBoosterQuestionnaire(ui: BoosterUi, root: HTMLElement): void {
       panel.classList.add("hidden");
       panel.setAttribute("aria-hidden", "true");
     }
+
     ui.backButton.classList.add("hidden");
     ui.progressLabel.textContent = "Plan unlocked";
     ui.stepStatus.textContent = "Your plan is ready";
@@ -365,6 +398,7 @@ function bindAiBoosterQuestionnaire(ui: BoosterUi, root: HTMLElement): void {
     if (isSubmitting || step === 1) {
       return;
     }
+
     ui.formError.textContent = "";
     ui.formError.classList.add("hidden");
     showPanel((step - 1) as Step, -1);
@@ -387,14 +421,17 @@ function bindAiBoosterQuestionnaire(ui: BoosterUi, root: HTMLElement): void {
       ui.formError.textContent =
         "Please answer each question before continuing.";
       ui.formError.classList.remove("hidden");
+
       return;
     }
 
     const email = ui.emailInput.value.trim();
+
     if (email.length === 0) {
       ui.formError.textContent = "Enter your email to unlock the plan.";
       ui.formError.classList.remove("hidden");
       ui.emailInput.focus();
+
       return;
     }
 
@@ -406,6 +443,7 @@ function bindAiBoosterQuestionnaire(ui: BoosterUi, root: HTMLElement): void {
       ensureTurnstile();
       const widgetId = await turnstileReady;
       const turnstileToken = getTurnstileResponse(widgetId ?? "");
+
       if (!turnstileToken) {
         throw new Error("Complete the verification check, then try again.");
       }

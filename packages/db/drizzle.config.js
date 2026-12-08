@@ -4,6 +4,7 @@ import { defineConfig } from "drizzle-kit";
 dotenv.config({
   path: "../../apps/server/.env",
 });
+
 export default defineConfig({
   // DOCS: https://orm.drizzle.team/docs/guides/d1-http-with-drizzle-kit
   dialect: "sqlite",

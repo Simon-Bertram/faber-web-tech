@@ -12,15 +12,18 @@ const fieldClass =
   "min-h-11 w-full rounded border border-(--border-subtle) bg-(--bg-canvas) px-4 py-2.5 text-(--text-primary) placeholder:text-(--text-muted) transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)";
 
 type IntakeDetail = Awaited<ReturnType<typeof orpc.admin.intake.list>>;
+
 type IntakeItem = IntakeDetail["items"][number];
 
 function bannerToneClass(tone: string) {
   if (tone === "action") {
     return "border-amber-500/50 bg-amber-500/10";
   }
+
   if (tone === "done") {
     return "border-emerald-500/40 bg-emerald-500/10";
   }
+
   return "border-(--border-subtle) bg-(--bg-surface)";
 }
 
@@ -33,46 +36,56 @@ function setItemError(
   const el = intakeList.querySelector(
     `[data-item-error="${itemId}"]`
   ) as HTMLElement | null;
+
   if (!el) {
     return;
   }
+
   if (message) {
     el.hidden = false;
     el.textContent = message;
     intakeLive.textContent = message;
+
     return;
   }
+
   el.hidden = true;
   el.textContent = "";
 }
 
 function itemBody(item: IntakeItem) {
   const parts: string[] = [];
+
   if (item.clientNote) {
     parts.push(
       `<p class="rounded-lg border border-(--border-subtle) bg-(--bg-canvas) p-3 text-(--text-secondary) text-sm"><span class="font-medium text-(--text-primary)">Client note:</span> ${escapeHtml(item.clientNote)}</p>`
     );
   }
+
   if (item.adminComment) {
     parts.push(
       `<p class="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-sm"><span class="font-medium">Revision comment:</span> ${escapeHtml(item.adminComment)}</p>`
     );
   }
+
   if (item.textValue) {
     parts.push(
       `<p class="whitespace-pre-wrap text-(--text-secondary) text-sm">${escapeHtml(item.textValue)}</p>`
     );
   }
+
   if (item.linkUrl) {
     parts.push(
       `<a class="text-(--primary) text-sm hover:underline" href="${escapeHtml(item.linkUrl)}" rel="noopener" target="_blank">${escapeHtml(item.linkUrl)}</a>`
     );
   }
+
   if (item.kind === "credential_handoff") {
     parts.push(
       `<p class="text-(--text-muted) text-xs">Password manager: ${item.sharedViaPasswordManager ? "confirmed" : "not confirmed"}</p>`
     );
   }
+
   if (item.assets.length > 0) {
     parts.push(
       `<ul class="space-y-2">${item.assets
@@ -93,6 +106,7 @@ function itemBody(item: IntakeItem) {
         .join("")}</ul>`
     );
   }
+
   return parts.join("");
 }
 
@@ -102,9 +116,11 @@ function reviewActions(item: IntakeItem) {
     item.status === "needs_help" ||
     item.status === "needs_revision" ||
     item.status === "accepted";
+
   if (!canReview) {
     return "";
   }
+
   return `<button class="inline-flex min-h-11 items-center rounded bg-(--primary) px-3 font-semibold text-sm text-white hover:bg-(--primary-hover)" data-accept="${item.id}" type="button" ${item.status === "accepted" ? "disabled" : ""}>Accept</button>
                  <button class="inline-flex min-h-11 items-center rounded border border-(--border-subtle) px-3 text-sm" data-revise="${item.id}" type="button">Request revision</button>`;
 }
@@ -119,14 +135,16 @@ function wireIntake(params: {
   for (const toggle of intakeList.querySelectorAll("[data-required-toggle]")) {
     toggle.addEventListener("change", (event) => {
       const { target } = event;
+
       if (!(target instanceof HTMLInputElement)) {
         return;
       }
+
       const id = target.dataset.requiredToggle ?? "";
       orpc.admin.intake
         .update({ id, required: target.checked })
         .then(refresh)
-        .catch(() => undefined);
+        .catch(() => {});
     });
   }
 
@@ -135,6 +153,7 @@ function wireIntake(params: {
       if (!(button instanceof HTMLButtonElement)) {
         return;
       }
+
       const id = button.dataset.accept ?? "";
       orpc.admin.intake
         .accept({ id })
@@ -158,10 +177,13 @@ function wireIntake(params: {
       if (!(button instanceof HTMLButtonElement)) {
         return;
       }
+
       const id = button.dataset.revise ?? "";
+
       const panel = intakeList.querySelector(
         `[data-revise-panel="${id}"]`
       ) as HTMLElement | null;
+
       panel?.classList.toggle("hidden");
     });
   }
@@ -171,15 +193,21 @@ function wireIntake(params: {
       if (!(button instanceof HTMLButtonElement)) {
         return;
       }
+
       const id = button.dataset.reviseSubmit ?? "";
-      const textarea = document.getElementById(
-        `revise-${id}`
+
+      const textarea = document.querySelector(
+        `#revise-${CSS.escape(id)}`
       ) as HTMLTextAreaElement | null;
+
       const adminComment = textarea?.value.trim() ?? "";
+
       if (!adminComment) {
         setItemError(intakeList, intakeLive, id, "Add a revision comment.");
+
         return;
       }
+
       orpc.admin.intake
         .requestRevision({ adminComment, id })
         .then(async () => {
@@ -204,6 +232,7 @@ function wireIntake(params: {
       if (!(button instanceof HTMLButtonElement)) {
         return;
       }
+
       const id = button.dataset.removeIntake ?? "";
       orpc.admin.intake
         .remove({ force: true, id })
@@ -243,6 +272,7 @@ export function renderAdminIntake(params: {
     intakeProgress,
     refresh,
   } = params;
+
   const { items, progress } = intake;
   const copy = bannerCopy(progress, "admin");
   intakeBanner.hidden = false;
@@ -260,6 +290,7 @@ export function renderAdminIntake(params: {
   if (items.length === 0) {
     intakeList.innerHTML =
       '<p class="text-(--text-muted) text-sm">No intake items yet.</p>';
+
     return;
   }
 
@@ -302,5 +333,5 @@ export function renderAdminIntake(params: {
     .join("");
 
   wireIntake({ intakeList, intakeLive, refresh });
-  hydrateIntakeThumbnails(intakeList).catch(() => undefined);
+  hydrateIntakeThumbnails(intakeList).catch(() => {});
 }

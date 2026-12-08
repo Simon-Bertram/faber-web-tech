@@ -27,15 +27,13 @@ const footerNavigation = [
 ];
 ---
 
-<footer
-  class="border-t border-(--border-subtle) bg-(--bg-canvas) py-12 text-sm text-(--text-secondary) transition-colors"
->
+<footer class="border-t border-(--border-subtle) bg-(--bg-canvas) py-12 text-sm text-(--text-secondary) transition-colors">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+    <div class="mb-12 grid grid-cols-1 gap-8 md:grid-cols-4">
       <!-- Brand Summary -->
       <div class="md:col-span-2">
         <BrandLogo class="mb-3" size="sm" />
-        <p class="text-sm text-(--text-muted) max-w-sm mb-4 leading-relaxed">
+        <p class="mb-4 max-w-sm text-sm leading-relaxed text-(--text-muted)">
           Modern web tech to boost your business. Delivering high-performance
           websites, scalable web applications, intelligent AI workflows, and
           search visibility that gets you recommended by Google and AI.
@@ -46,30 +44,28 @@ const footerNavigation = [
 
       <!-- Navigation Sections -->
       {footerNavigation.map((section) => (
-          <div>
-            <h3 class="mb-3 font-mono font-semibold text-(--text-primary) text-xs uppercase tracking-widest">
-              {section.title}
-            </h3>
-            <ul class="space-y-2 text-xs">
-              {section.links.map((link) => (
-                <li>
-                  <a
-                    class="transition-colors hover:text-(--primary)"
-                    href={link.href}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        <div>
+          <h3 class="mb-3 font-mono text-xs font-semibold tracking-widest text-(--text-primary) uppercase">
+            {section.title}
+          </h3>
+          <ul class="space-y-2 text-xs">
+            {section.links.map((link) => (
+              <li>
+                <a
+                  class="transition-colors hover:text-(--primary)"
+                  href={link.href}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
 
     <!-- Bottom Bar -->
-    <div
-      class="flex flex-col sm:flex-row items-center justify-between border-t border-(--border-subtle) pt-6 text-xs text-(--text-muted) gap-4"
-    >
+    <div class="flex flex-col items-center justify-between gap-4 border-t border-(--border-subtle) pt-6 text-xs text-(--text-muted) sm:flex-row">
       <p>&copy; {currentYear} Faber Web Tech. All rights reserved.</p>
       <nav
         aria-label="Legal"

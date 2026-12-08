@@ -54,7 +54,7 @@ flowchart TD
 
 Operator practice: share the signup URL (and later `/login`) yourself, then link them once they appear under **Users without project access**. Until linked, the dashboard shows pending access.
 
-Emails that *do* exist elsewhere: auth OTP, and intake status notifications to users **already** on `project_access` (submit / needs help / revision / accepted). Those are not onboarding invites. Each intake email links to `/dashboard/projects/[id]` (item-level anchors are a planned follow-up — see [Not shipped yet](#not-shipped-yet)).
+Emails that _do_ exist elsewhere: auth OTP, and intake status notifications to users **already** on `project_access` (submit / needs help / revision / accepted). Those are not onboarding invites. Each intake email links to `/dashboard/projects/[id]` (item-level anchors are a planned follow-up — see [Not shipped yet](#not-shipped-yet)).
 
 ## Should client create require an email?
 
@@ -90,13 +90,13 @@ Progress counters (accepted / awaiting client / awaiting admin) are the same for
 
 ## Admin map
 
-| Route | Role |
-| --- | --- |
-| `/admin` | Overview links |
-| `/admin/clients` | Create / list client profiles |
-| `/admin/projects` | Create projects under a client |
+| Route                  | Role                                    |
+| ---------------------- | --------------------------------------- |
+| `/admin`               | Overview links                          |
+| `/admin/clients`       | Create / list client profiles           |
+| `/admin/projects`      | Create projects under a client          |
 | `/admin/projects/[id]` | Milestones, requirements, intake review |
-| `/admin/access` | Link / unlink users to projects |
+| `/admin/access`        | Link / unlink users to projects         |
 
 Client map: `/dashboard`, `/dashboard/projects/[id]`, `/dashboard/settings`.
 

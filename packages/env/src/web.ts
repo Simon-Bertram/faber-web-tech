@@ -7,5 +7,7 @@ export const env = createEnv({
   },
   clientPrefix: "PUBLIC_",
   emptyStringAsUndefined: true,
-  runtimeEnv: (import.meta as any).env,
+  runtimeEnv: (
+    import.meta as ImportMeta & { env: Record<string, string | undefined> }
+  ).env,
 });

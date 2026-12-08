@@ -4,6 +4,7 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
 
 const fieldClass =
   "min-h-11 w-full rounded border border-(--border-subtle) bg-(--bg-canvas) px-4 py-2.5 text-(--text-primary) placeholder:text-(--text-muted) transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)";
+
 const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
 ---
 
@@ -11,10 +12,10 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
 <PortalLayout active="access" title="Access linking - Admin" variant="admin">
   <div class="space-y-8">
     <div>
-      <h1 class="font-display font-bold text-3xl text-(--text-primary)">
+      <h1 class="font-display text-3xl font-bold text-(--text-primary)">
         Account linking
       </h1>
-      <p class="mt-1 text-(--text-secondary) text-sm">
+      <p class="mt-1 text-sm text-(--text-secondary)">
         Link a registered user to a client profile and project.
       </p>
     </div>
@@ -24,33 +25,39 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
       id="link-form"
     >
       <div>
-        <label class={labelClass} for="link-user">User</label>
+        <label class={labelClass} for="link-user">
+          User
+        </label>
         <select class={fieldClass} id="link-user" required>
           <option value="">Select a user</option>
         </select>
       </div>
       <div>
-        <label class={labelClass} for="link-client">Client profile</label>
+        <label class={labelClass} for="link-client">
+          Client profile
+        </label>
         <select class={fieldClass} id="link-client" required>
           <option value="">Select a client</option>
         </select>
       </div>
       <div>
-        <label class={labelClass} for="link-project">Project</label>
+        <label class={labelClass} for="link-project">
+          Project
+        </label>
         <select class={fieldClass} id="link-project" required>
           <option value="">Select a project</option>
         </select>
       </div>
       <p
-        class="hidden text-rose-600 text-sm dark:text-rose-400"
+        class="hidden text-sm text-rose-600 dark:text-rose-400"
         id="link-error"
       ></p>
       <p
-        class="hidden text-emerald-700 text-sm dark:text-emerald-400"
+        class="hidden text-sm text-emerald-700 dark:text-emerald-400"
         id="link-ok"
       ></p>
       <button
-        class="inline-flex min-h-11 items-center justify-center rounded bg-(--primary) px-4 py-2 font-semibold text-sm text-white hover:bg-(--primary-hover) disabled:opacity-50"
+        class="inline-flex min-h-11 items-center justify-center rounded bg-(--primary) px-4 py-2 text-sm font-semibold text-white hover:bg-(--primary-hover) disabled:opacity-50"
         type="submit"
       >
         Link access
@@ -58,20 +65,20 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
     </form>
 
     <section class="space-y-3">
-      <h2 class="font-display font-semibold text-(--text-primary) text-xl">
+      <h2 class="font-display text-xl font-semibold text-(--text-primary)">
         Current links
       </h2>
       <div class="space-y-2" id="links-list">
-        <p class="text-(--text-muted) text-sm">Loading…</p>
+        <p class="text-sm text-(--text-muted)">Loading…</p>
       </div>
     </section>
 
     <section class="space-y-3">
-      <h2 class="font-display font-semibold text-(--text-primary) text-xl">
+      <h2 class="font-display text-xl font-semibold text-(--text-primary)">
         Users without project access
       </h2>
       <div class="space-y-2" id="unlinked-list">
-        <p class="text-(--text-muted) text-sm">Loading…</p>
+        <p class="text-sm text-(--text-muted)">Loading…</p>
       </div>
     </section>
   </div>
@@ -90,31 +97,34 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
   const linksList = getById("links-list");
   const unlinkedList = getById("unlinked-list");
 
-  let allProjects: Array<{
+  let allProjects: {
     clientProfileId: string;
     id: string;
     name: string;
-  }> = [];
+  }[] = [];
 
   function fillSelect(
     select: HTMLSelectElement,
-    items: Array<{ id: string; label: string }>,
+    items: { id: string; label: string }[],
     placeholder: string
   ) {
     select.innerHTML = `<option value="">${placeholder}</option>`;
+
     for (const item of items) {
       const option = document.createElement("option");
       option.value = item.id;
       option.textContent = item.label;
-      select.appendChild(option);
+      select.append(option);
     }
   }
 
   function refreshProjectsForClient() {
     const clientId = clientSelect.value;
+
     const filtered = allProjects
       .filter((project) => project.clientProfileId === clientId)
       .map((project) => ({ id: project.id, label: project.name }));
+
     fillSelect(projectSelect, filtered, "Select a project");
   }
 
@@ -151,9 +161,11 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
 
   async function loadLinks() {
     const links = await orpc.admin.access.listLinks();
+
     if (links.length === 0) {
       linksList.innerHTML =
         '<p class="text-(--text-muted) text-sm">No links yet.</p>';
+
       return;
     }
 
@@ -172,7 +184,12 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
 
     for (const button of linksList.querySelectorAll("[data-unlink]")) {
       button.addEventListener("click", async () => {
-        const id = (button as HTMLButtonElement).dataset.unlink!;
+        const id = (button as HTMLButtonElement).dataset.unlink;
+
+        if (!id) {
+          return;
+        }
+
         await orpc.admin.access.unlink({ id });
         await Promise.all([loadLinks(), loadUnlinked()]);
       });
@@ -181,9 +198,11 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
 
   async function loadUnlinked() {
     const users = await orpc.admin.access.listUnlinkedUsers();
+
     if (users.length === 0) {
       unlinkedList.innerHTML =
         '<p class="text-(--text-muted) text-sm">Every non-admin user has at least one project link.</p>';
+
       return;
     }
 
@@ -205,9 +224,11 @@ const labelClass = "mb-1.5 block font-medium text-(--text-primary) text-sm";
     errorEl.classList.add("hidden");
     okEl.classList.add("hidden");
     const submit = form.querySelector("button[type='submit']");
+
     if (!(submit instanceof HTMLButtonElement)) {
       return;
     }
+
     submit.disabled = true;
 
     try {

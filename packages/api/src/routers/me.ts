@@ -38,10 +38,12 @@ export const meRouter = {
           body: { newPassword: input.newPassword },
           headers: context.headers,
         });
+
         return { status: true as const };
       } catch (error) {
         const message =
           error instanceof Error ? error.message : "Could not set password.";
+
         throw new ORPCError("BAD_REQUEST", {
           cause: error,
           message,
